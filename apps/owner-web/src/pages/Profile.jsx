@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, setSession } from '../api.js';
 import { useData } from '../data.jsx';
 import { avatarBg } from '../lib.js';
+import { VerifiedBadge } from '../ui.jsx';
 import {
   STATE_NAMES, citiesForState, canonicalState, canonicalCity, stateOfCity,
 } from '../../../../packages/shared/src/india.js';
@@ -131,11 +132,16 @@ export default function Profile() {
               {(me.name || '?')[0].toUpperCase()}
             </div>
             <div style={{ minWidth: 0 }}>
-              <h3 style={{ font: '500 26px Fraunces' }}>{me.name}</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <h3 style={{ font: '500 26px Fraunces' }}>{me.name}</h3>
+                {me.kyc_status === 'approved' && <VerifiedBadge />}
+              </div>
               <p className="muted" style={{ marginTop: 2 }}>
                 {ROLE_LABEL[me.role] || 'Car owner'}{me.city ? ` · ${me.city}` : ''}
               </p>
-              <span className="tag a" style={{ display: 'inline-block', marginTop: 8 }}>{kycLabel}</span>
+              {me.kyc_status !== 'approved' && (
+                <span className="tag a" style={{ display: 'inline-block', marginTop: 8 }}>{kycLabel}</span>
+              )}
             </div>
           </div>
 

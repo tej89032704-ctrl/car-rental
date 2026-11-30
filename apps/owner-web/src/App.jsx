@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, clearSession, sessionUser } from './api.js';
 import { DataProvider, useData, useUnread } from './data.jsx';
-import { CarBuildLoader, Icon, OverlayHost, ToastHost, useToast, useTopProgress } from './ui.jsx';
+import { CarBuildLoader, Icon, OverlayHost, ToastHost, useToast, useTopProgress, VerifiedBadge } from './ui.jsx';
 import { OverlayRenderer } from './overlays.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
@@ -60,7 +60,13 @@ function Sidebar({ pending, unreadCount, chatCount }) {
       </nav>
       <div className="us">
         <i>{((user && user.name) || 'O')[0].toUpperCase()}</i>
-        <div><b>{(user && user.name) || 'Owner'}</b><small>Car owner</small></div>
+        <div>
+          <b>
+            {(user && user.name) || 'Owner'}
+            {(user && user.kyc_status === 'approved') && <VerifiedBadge />}
+          </b>
+          <small>Car owner</small>
+        </div>
       </div>
       <button className="o" style={{ marginTop: 10, color: '#9fc0b0' }}
         onClick={() => { clearSession(); navigate('/login'); }}>
