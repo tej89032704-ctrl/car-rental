@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { inrP } from '../lib.js';
-import { useOverlay, useToast } from '../ui.jsx';
+import { useOverlay } from '../ui.jsx';
 
 /**
  * Membership and the purchases that pay for it.
@@ -29,10 +28,7 @@ const daysLeft = (iso) => {
 
 export default function Membership() {
   const { purchases, errors, reload } = useData();
-  const toast = useToast();
   const open = useOverlay().open;
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
   const [grew, setGrew] = useState(false);
 
   useEffect(() => {
@@ -47,20 +43,15 @@ export default function Membership() {
   const rows = purchases?.purchases || [];
   const left = daysLeft(sub?.period_end);
 
-  async function pay() {
-    const verb = active ? 'Extend' : 'Start';
-    if (!window.confirm(`${verb} your owner membership for ${inrP(price)}? This adds ${plan?.period_days || 30} days.`)) return;
-    setBusy(true);
-    setErr('');
-    try {
-      await api('/subscriptions/owner/monthly', { method: 'POST' });
-      await reload();
-      toast(active ? 'Membership extended' : 'Membership active');
-    } catch (e) {
-      setErr(e.message || 'Could not take the payment');
-    } finally {
-      setBusy(false);
-    }
+  /* Both pay buttons raise the same confirmation screen: the amount, the
+     period it buys and the date the new cover runs to, then a receipt. */
+  function checkout() {
+    open('checkout', {
+      price,
+      periodDays: plan?.period_days || 30,
+      active,
+      periodEnd: sub?.period_end || null,
+    });
   }
 
   if (errors.purchases) {
@@ -80,8 +71,8 @@ export default function Membership() {
           <h2>Membership &amp; <em>purchases</em></h2>
           <p>{inrP(price)} a month for owners — renters use CAR-ENT free.</p>
         </div>
-        <button className="b" disabled={busy} onClick={pay}>
-          {busy ? 'Processing…' : active ? `Extend — ${inrP(price)}` : `Pay ${inrP(price)}`}
+        <button className="b" onClick={checkout}>
+          {active ? `Extend — ${inrP(price)}` : `Pay ${inrP(price)}`}
         </button>
       </div>
 
@@ -131,9 +122,8 @@ export default function Membership() {
             One payment covers {plan?.period_days || 30} days. Paying before it runs out simply
             adds another period, so no day is lost. Renters pay nothing, ever.
           </p>
-          {err && <div className="alert err" style={{ marginBottom: 12 }}>{err}</div>}
-          <button className="b" disabled={busy} onClick={pay}>
-            {busy ? 'Processing…' : active ? `Extend by ${plan?.period_days || 30} days — ${inrP(price)}` : `Start membership — ${inrP(price)}`}
+          <button className="b" onClick={checkout}>
+            {active ? `Extend by ${plan?.period_days || 30} days — ${inrP(price)}` : `Start membership — ${inrP(price)}`}
           </button>
         </div>
 

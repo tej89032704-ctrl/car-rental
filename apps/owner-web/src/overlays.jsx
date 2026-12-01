@@ -538,6 +538,153 @@ function PurchaseDrawer({ purchaseId, close }) {
   );
 }
 
+/* -------------------------------------------------------------- checkout --- */
+
+const dateOnly = (v) => {
+  if (!v) return '—';
+  const d = new Date(v);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+/**
+ * The confirmation screen behind "Extend".
+ *
+ * Paying used to be a `window.confirm()` carrying the amount, which asks the
+ * owner to take the number on trust and shows nothing about what the money
+ * buys. This is the screen it should have been: what is being bought, what it
+ * costs, and the date the new cover runs to — then a receipt.
+ *
+ * The payment step is a demo on purpose: the price comes from platform settings
+ * and `POST /subscriptions/owner/monthly` writes the ledger row without calling
+ * a gateway, so nothing here collects or charges a card.
+ */
+function CheckoutModal({ close, toast, payload }) {
+  const { reload } = useData();
+  const [step, setStep] = useState('review');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [receipt, setReceipt] = useState(null);
+
+  const price = payload?.price ?? 10000;
+  const days = payload?.periodDays || 30;
+
+  // The same rule the server applies: a payment made before the cover runs out
+  // starts where the paid period ends, so no day already bought is lost.
+  const coverUntil = useMemo(() => {
+    const now = Date.now();
+    const end = payload?.periodEnd ? new Date(payload.periodEnd) : null;
+    const from = end && end.getTime() > now ? end : new Date(now);
+    return new Date(from.getTime() + days * 86400000);
+  }, [payload?.periodEnd, days]);
+
+  async function pay() {
+    setBusy(true);
+    setErr('');
+    try {
+      const res = await api('/subscriptions/owner/monthly', { method: 'POST' });
+      setReceipt(res);
+      setStep('done');
+      await reload();
+    } catch (e) {
+      setErr(e.message || 'Could not take the payment');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function finish() {
+    toast(payload?.active ? 'Membership extended' : 'Membership active');
+    close();
+  }
+
+  if (step === 'done') {
+    return (
+      <>
+        <CloseBtn onClick={finish} />
+        <div className="dp">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span style={{
+              width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center',
+              background: 'color-mix(in srgb, var(--ok) 16%, transparent)', color: 'var(--ok)', flex: 'none',
+            }}>
+              <Icon name="ver" size={22} />
+            </span>
+            <div>
+              <b style={{ fontSize: 17 }}>Payment successful</b>
+              <div className="mt" style={{ display: 'block', marginTop: 2 }}>
+                {inrP(receipt?.price_paid_paise ?? price)} paid · {days} days added
+              </div>
+            </div>
+          </div>
+
+          <div className="sg3">
+            <div><small>Paid</small><b>{inrP(receipt?.price_paid_paise ?? price)}</b></div>
+            <div><small>Covered until</small><b>{dateOnly(receipt?.period_end || coverUntil)}</b></div>
+            <div><small>Method</small><b>Demo</b></div>
+          </div>
+
+          <div>
+            <DetailRow label="Invoice" value={receipt?.invoice_number || '—'} mono />
+            <DetailRow label="Subscription" value={receipt?.subscription_id || '—'} mono />
+            <DetailRow label="Type" value={receipt?.renewed ? 'Renewal' : 'New membership'} />
+          </div>
+
+          <p className="mt" style={{ margin: '14px 0 0' }}>
+            The payment is in your purchases below, with its own View receipt.
+          </p>
+
+          <button className="b" style={{ marginTop: 18 }} onClick={finish}>Done</button>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <CloseBtn onClick={close} />
+      <div className="dp">
+        <div className="ey">Checkout</div>
+        <b style={{ fontSize: 22, display: 'block' }}>Confirm your payment</b>
+        <p className="mt" style={{ margin: '6px 0 0' }}>
+          {payload?.active ? 'Extending your owner membership' : 'Starting your owner membership'} — one
+          payment covers {days} days.
+        </p>
+
+        <div className="sg3">
+          <div><small>Plan</small><b>{inrP(price)} / month</b></div>
+          <div><small>Period</small><b>{days} days</b></div>
+          <div><small>Total</small><b>{inrP(price)}</b></div>
+        </div>
+
+        <div>
+          <DetailRow label="Current cover" value={payload?.periodEnd ? `until ${dateOnly(payload.periodEnd)}` : 'Not started'} />
+          <DetailRow label="After payment" value={`until ${dateOnly(coverUntil)}`} />
+          <DetailRow label="Payment method" value="Demo checkout" />
+        </div>
+
+        <div className="alert info" style={{ marginTop: 16 }}>
+          <b style={{ fontSize: 13 }}>Demo payment</b>
+          <p className="mt" style={{ margin: '4px 0 0' }}>
+            No card is collected and no gateway is called. The payment is written to your
+            ledger, so your cover, receipts and history update exactly as they will live.
+          </p>
+        </div>
+
+        {err && <div className="alert err" style={{ marginTop: 14 }}>{err}</div>}
+
+        <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+          <button className="b" style={{ flex: 1 }} disabled={busy} onClick={pay}>
+            {busy ? 'Processing…' : `Pay ${inrP(price)}`}
+          </button>
+          <button className="o" disabled={busy} onClick={close}>Cancel</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function AddCarModal({ close, toast, go }) {
   const { reload } = useData();
   const [form, setForm] = useState({
@@ -804,6 +951,8 @@ export function OverlayRenderer({ overlay, close, open, toast, go, bellShake }) 
       return <WithdrawModal close={close} toast={toast} />;
     case 'purchase':
       return <PurchaseDrawer key={overlay.payload} purchaseId={overlay.payload} close={close} />;
+    case 'checkout':
+      return <CheckoutModal close={close} toast={toast} payload={overlay.payload} />;
     case 'palette':
       return <Palette close={close} go={go} open={open} />;
     default:

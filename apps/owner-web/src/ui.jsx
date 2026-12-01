@@ -90,7 +90,7 @@ export function OverlayHost({ overlay, setOverlay, render, children }) {
   }, [overlay, close]);
 
   const kind = overlay ? overlay.type : '';
-  const sheetKind = kind === 'palette' ? 'pal' : kind === 'addCar' || kind === 'withdraw' ? 'modal' : 'drawer';
+  const sheetKind = kind === 'palette' ? 'pal' : kind === 'addCar' || kind === 'withdraw' || kind === 'checkout' ? 'modal' : 'drawer';
 
   return (
     <OverlayCtx.Provider value={ctx}>
