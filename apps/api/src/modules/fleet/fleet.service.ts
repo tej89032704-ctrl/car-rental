@@ -257,7 +257,7 @@ export class FleetService {
   async addPhotos(ownerId: string, carId: string, files: Express.Multer.File[]) {
     await this.getOwnedCar(carId, ownerId);
     for (const f of files) {
-      const url = this.storage.save(f);
+      const url = await this.storage.save(f);
       await this.db().prepare(
         `INSERT INTO car_photos (id, car_id, file_url, sort_order, created_at, updated_at, created_by)
          VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort_order),0)+1 FROM car_photos WHERE car_id = ?), ?, ?, ?)`,
@@ -270,7 +270,7 @@ export class FleetService {
   async addDocument(ownerId: string, carId: string, docType: string, file: Express.Multer.File) {
     await this.getOwnedCar(carId, ownerId);
     if (!CAR_DOC_TYPES.includes(docType)) throw new BadRequestException(`doc_type must be one of ${CAR_DOC_TYPES.join(', ')}`);
-    const url = this.storage.save(file);
+    const url = await this.storage.save(file);
     const db = this.db();
     const existing = await db.prepare(`SELECT id FROM car_documents WHERE car_id = ? AND doc_type = ? AND is_deleted = 0`).get(carId, docType) as any;
     if (existing) {

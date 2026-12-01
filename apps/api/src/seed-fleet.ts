@@ -189,9 +189,14 @@ async function ensureDemoPhotos(): Promise<number> {
     .all(...plates) as any[];
   if (!cars.length) return 0;
 
-  const stillServed = (fileUrl: string) => {
+  // Bytes live in `uploaded_files` now, so a photo is still served when it is in
+  // the database even if the container's disk has been replaced since. Checking
+  // only the disk re-seeded these on every boot and deleted rows that were fine.
+  const stillServed = async (fileUrl: string) => {
     const key = path.basename(String(fileUrl || ''));
-    return !!key && fs.existsSync(path.join(UPLOAD_DIR, key));
+    if (!key) return false;
+    if (await fleet.prepare('SELECT 1 AS ok FROM uploaded_files WHERE key = ?').get(key)) return true;
+    return fs.existsSync(path.join(UPLOAD_DIR, key));
   };
 
   let written = 0;
@@ -202,7 +207,8 @@ async function ensureDemoPhotos(): Promise<number> {
     const rows = await fleet
       .prepare(`SELECT id, file_url FROM car_photos WHERE car_id = ? AND is_deleted = 0`)
       .all(car.id) as any[];
-    const stale = rows.filter((r) => !stillServed(r.file_url));
+    const stale: any[] = [];
+    for (const r of rows) if (!(await stillServed(r.file_url))) stale.push(r);
     if (rows.length > 0 && stale.length === 0) continue;
 
     for (const row of stale) {
@@ -221,7 +227,7 @@ async function ensureDemoPhotos(): Promise<number> {
     });
     for (let i = 0; i < need; i += 1) {
       const view = views[(kept + i) % views.length];
-      const url = storage.saveBuffer(Buffer.from(view.svg, 'utf8'), '.svg');
+      const url = await storage.saveBuffer(Buffer.from(view.svg, 'utf8'), '.svg');
       await fleet.prepare(
         `INSERT INTO car_photos (id, car_id, file_url, sort_order, created_at, updated_at, created_by)
          VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM car_photos WHERE car_id = ?), ?, ?, ?)`,

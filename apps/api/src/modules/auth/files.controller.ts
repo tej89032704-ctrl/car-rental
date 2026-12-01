@@ -1,5 +1,6 @@
 import { Controller, Get, NotFoundException, Param, Req, Res } from '@nestjs/common';
 import { Response } from 'express';
+import * as fs from 'fs';
 import * as path from 'path';
 import { Public } from '../../common/auth/guards';
 import { KycExempt } from '../../common/auth/kyc-gate.guard';
@@ -36,6 +37,23 @@ export class FilesController {
     if (!allowed) throw new NotFoundException();
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-    res.sendFile(path.resolve(__dirname, '../../../uploads', key));
+
+    // The bytes live in Postgres (see StorageService): the deployed container's
+    // disk is replaced on every release, so this is the copy that survives. The
+    // file on disk is still tried second for anything written before that table
+    // existed, and a key whose bytes are in neither place is a 404 rather than
+    // the 500 an ENOENT from sendFile used to produce.
+    const stored = await getDb('fleet')
+      .prepare('SELECT content_type, bytes FROM uploaded_files WHERE key = ?')
+      .get(key) as any;
+    if (stored?.bytes) {
+      res.setHeader('Content-Type', stored.content_type || 'application/octet-stream');
+      res.end(stored.bytes);
+      return;
+    }
+
+    const disk = path.resolve(__dirname, '../../../uploads', key);
+    if (!fs.existsSync(disk)) throw new NotFoundException();
+    res.sendFile(disk);
   }
 }

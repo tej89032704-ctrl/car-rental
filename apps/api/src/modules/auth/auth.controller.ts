@@ -187,7 +187,7 @@ export class AuthController {
     if (!['id_proof', 'address_proof', 'aadhaar', 'driving_license'].includes(docType)) {
       throw new BadRequestException('Invalid doc_type');
     }
-    const url = this.kyc.saveFile(file);
+    const url = await this.kyc.saveFile(file);
     return await this.kyc.upload(
       req.user.id,
       req.user.role,

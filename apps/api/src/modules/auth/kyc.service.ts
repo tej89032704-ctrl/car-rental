@@ -53,8 +53,8 @@ function photoExt(b64: string): string {
 export class KycService {
   constructor(private readonly storage: StorageService) {}
 
-  saveFile(file: Express.Multer.File): string {
-    return this.storage.save(file);
+  async saveFile(file: Express.Multer.File): Promise<string> {
+    return await this.storage.save(file);
   }
 
   /**
@@ -239,7 +239,7 @@ export class KycService {
 
     const d = result.data;
     const fileUrl = d.photo
-      ? this.storage.saveBuffer(Buffer.from(d.photo, 'base64'), photoExt(d.photo))
+      ? await this.storage.saveBuffer(Buffer.from(d.photo, 'base64'), photoExt(d.photo))
       : '';
 
     const identity: Identity = {
