@@ -62,12 +62,16 @@ export default function Search() {
   const [saved, setSaved] = useState(savedCars);
   const carsRef = useRef(null);
 
+  // Cars are rented where their owner keeps them, so the pick-up city is part
+  // of the query rather than a label: changing it re-reads the fleet.
   useEffect(() => {
-    api('/cars/search')
+    const city = (place || '').trim();
+    setLoading(true);
+    api(`/cars/search${city ? `?city=${encodeURIComponent(city)}` : ''}`)
       .then((rows) => { setCars(Array.isArray(rows) ? rows : []); setErr(''); })
       .catch((e) => setErr(e.message || 'Could not load cars'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [place]);
 
   /* The artwork types suggestions into the car field while it is idle. */
   useEffect(() => {

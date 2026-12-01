@@ -46,8 +46,8 @@ export class FleetController {
   }
 
   @Public() @Get('cars/search')
-  async search(@Query('category') category?: string) {
-    return await this.fleet.searchAvailable(category || undefined);
+  async search(@Query('category') category?: string, @Query('city') city?: string) {
+    return await this.fleet.searchAvailable(category || undefined, city || undefined);
   }
 
   @Roles('car_owner') @Get('cars/mine')

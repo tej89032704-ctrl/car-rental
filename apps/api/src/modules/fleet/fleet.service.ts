@@ -435,15 +435,21 @@ export class FleetService {
     return { ...car, photos, pricing };
   }
 
-  async searchAvailable(category?: string) {
+  async searchAvailable(category?: string, city?: string) {
+    // A car is only ever rented in the city its owner keeps it in (the fleet
+    // table has no location of its own), so the pick-up city narrows the list
+    // to that owner's city. `owner_city` comes back with each row so a caller
+    // can say where the car is without a second lookup.
     let sql = `SELECT c.id, c.make, c.model, c.year, c.category, c.transmission, c.fuel_type, c.seats, c.plate_number,
-      c.verification_status, c.verified_at,
+      c.verification_status, c.verified_at, u.city AS owner_city,
       p.daily_rate_paise, p.security_deposit_paise,
       (SELECT file_url FROM car_photos ph WHERE ph.car_id = c.id AND ph.is_deleted = 0 ORDER BY sort_order LIMIT 1) AS cover_photo
       FROM cars c LEFT JOIN car_pricing p ON p.car_id = c.id
+      LEFT JOIN auth.users u ON u.id = c.owner_id AND u.is_deleted = 0
       WHERE c.status = 'active' AND c.is_deleted = 0`;
     const params: any[] = [];
     if (category) { sql += ` AND c.category = ?`; params.push(category); }
+    if (city && city.trim()) { sql += ` AND lower(u.city) = lower(?)`; params.push(city.trim()); }
     sql += ` ORDER BY c.created_at DESC`;
     const rows = await this.db().prepare(sql).all(...params) as any[];
     // Ratings live in the booking DB, keyed by car id — attach per-car aggregates
