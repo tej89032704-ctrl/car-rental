@@ -84,7 +84,7 @@ export default function Membership() {
         </button>
       </div>
 
-      <div className="sts">
+      <div className="sts s4">
         <div className="c">
           <div className="ey">Plan</div>
           <b>{inrP(price)}<small style={{ fontSize: 14, color: 'var(--mut)' }}> / month</small></b>
@@ -96,6 +96,12 @@ export default function Membership() {
         <div className="c">
           <div className="ey">Paid to date</div>
           <b>{inrP(purchases?.total_paid_paise || 0)}</b>
+        </div>
+        {/* The same count the cover panel prints, beside the money: how long the
+            payment already made still runs is the question this page answers. */}
+        <div className="c">
+          <div className="ey">Days left</div>
+          <b>{active ? left : '—'}<small style={{ fontSize: 14, color: 'var(--mut)' }}> days</small></b>
         </div>
       </div>
 

@@ -405,3 +405,10 @@
 
 @keyframes kyc-pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, .5); } 70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
 @keyframes kyc-blink { 50% { opacity: .25; } }
+
+/* Membership's four headline figures fill the row: three left a hole on the
+   right, so the cover length sits beside the money it paid for. */
+.oh .sts.s4 { grid-template-columns: repeat(4, 1fr); }
+.oh .sts.s4 > .c:nth-child(4) { animation-delay: .24s; }
+@media (max-width: 1100px) { .oh .sts.s4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .oh .sts.s4 { grid-template-columns: 1fr; } }
