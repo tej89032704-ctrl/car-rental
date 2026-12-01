@@ -347,8 +347,10 @@ export interface PostalPlace {
   city: string;
   state: string;
   pincode: string;
-  latitude: number;
-  longitude: number;
+  // India Post names the offices and their district/state but publishes no
+  // point for them, and the chip only needs the names.
+  latitude: number | null;
+  longitude: number | null;
 }
 
 type LookupEntry = { at: number; value: unknown };
@@ -526,12 +528,103 @@ function pickArea(address: any, city: string, pin: string): string {
 }
 
 /**
+ * The post offices behind a PIN, straight from India Post's own directory.
+ *
+ * This is the source that works from the deployed host: Nominatim has no
+ * postal index at all (it can only be handed the PIN as free text) and it
+ * refuses this server's calls, so the chips came back empty in production
+ * while the rest of the address form, which reads Photon and India Post, kept
+ * working. Each row carries the office name -- the area a person recognises --
+ * plus its district and state, which is exactly what a chip prints.
+ */
+async function postalOffices(pincode: string): Promise<PostalPlace[] | null> {
+  try {
+    const res = await fetch(`${PIN_API}/${pincode}`, {
+      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const body: any = await res.json();
+    const row = Array.isArray(body) ? body[0] : null;
+    if (!row || String(row.Status || '').toUpperCase() !== 'SUCCESS') return null;
+    const offices: any[] = Array.isArray(row.PostOffice) ? row.PostOffice : [];
+
+    const out: PostalPlace[] = [];
+    const seen = new Set<string>();
+    for (const office of offices) {
+      // "Vishwaprriya Nagara S.O" is the post office, not the area.
+      const area = firstString(office?.Name)
+        .replace(/\s+(s\.?\s?o|b\.?\s?o|h\.?\s?o)\.?$/i, '')
+        .trim();
+      const city = firstString(office?.District).replace(/\s+(urban|rural|suburban)$/i, '');
+      const state = firstString(office?.State);
+      if (!area) continue;
+      const dedupe = `${area}|${city}`.toLowerCase();
+      if (seen.has(dedupe)) continue;
+      seen.add(dedupe);
+      out.push({ area, city, state, pincode, latitude: null, longitude: null });
+      if (out.length >= 6) break;
+    }
+    return out.length ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The places behind a PIN, from Photon.
+ *
+ * India Post's directory has gaps -- 560114 is a real Bengaluru PIN that it
+ * answers "No records found" for -- so Photon is asked next: it returns the
+ * shops, banks and offices filed under the postcode, each with its own name
+ * and point. Only features carrying that exact postcode are kept, which is
+ * what stops a street address from a neighbouring PIN showing up as an area.
+ */
+async function photonPlaces(pincode: string): Promise<PostalPlace[] | null> {
+  const features = await photonFeatures(`${pincode}, India`, 20);
+  if (!features) return null;
+
+  const out: PostalPlace[] = [];
+  const seen = new Set<string>();
+  for (const feature of features) {
+    const coords = feature?.geometry?.coordinates;
+    const longitude = toNumber(coords?.[0]);
+    const latitude = toNumber(coords?.[1]);
+    if (latitude === null || longitude === null) continue;
+
+    const props = feature?.properties && typeof feature.properties === 'object' ? feature.properties : {};
+    const postcode = String(props.postcode ?? '').replace(/[^0-9]/g, '');
+    if (postcode && postcode !== pincode) continue;
+
+    const city = firstString(props.city, props.town, props.village, props.municipality, props.state_district, props.district);
+    // Photon hangs the area off whichever key it has: a district, a locality,
+    // a neighbourhood, or just the name of the building itself.
+    const area =
+      pickArea({ suburb: firstString(props.district, props.locality), neighbourhood: firstString(props.neighbourhood, props.name) }, city, pincode) ||
+      firstString(props.name);
+    // The building fallback can be the PIN itself (a postcode boundary is
+    // named after its code), which would print "560114 · Vishwapriya Nagara"
+    // on a chip. Anything that names no place is dropped, not shown.
+    if (!area || area === pincode || /^[0-9\s-]+$/.test(area) || area.toLowerCase() === city.toLowerCase()) continue;
+
+    const dedupe = `${area}|${city}`.toLowerCase();
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+
+    out.push({ area, city, state: firstString(props.state), pincode, latitude, longitude });
+    if (out.length >= 6) break;
+  }
+  return out.length ? out : null;
+}
+
+/**
  * A PIN code -> the places it covers, best first.
  *
- * Nominatim has no postal-code index of its own, so the PIN is searched as
- * free text restricted to India and the rows are filtered down to the ones
- * that actually carry that postcode. That keeps the list honest: a PIN the
- * geocoder knows nothing about returns `[]` rather than a wrong address.
+ * India Post answers first because it indexes PIN codes themselves, then
+ * Photon for the PINs its directory is missing, and Nominatim last: it is
+ * asked as free text restricted to India and the rows are filtered down to the
+ * ones that actually carry that postcode, so a PIN nobody knows returns `[]`
+ * rather than a wrong address.
  */
 export async function lookupPostalCode(pincode: string): Promise<PostalPlace[] | null> {
   const pin = String(pincode || '').replace(/[^0-9]/g, '');
@@ -540,6 +633,18 @@ export async function lookupPostalCode(pincode: string): Promise<PostalPlace[] |
   const key = `pin:${pin}`;
   const cached = lookupGet<PostalPlace[]>(key);
   if (cached) return cached;
+
+  const postal = await postalOffices(pin);
+  if (postal) {
+    lookupSet(key, postal);
+    return postal;
+  }
+
+  const photon = await photonPlaces(pin);
+  if (photon) {
+    lookupSet(key, photon);
+    return photon;
+  }
 
   const url =
     `${ENDPOINT}?q=${encodeURIComponent(`${pin}, India`)}` +
