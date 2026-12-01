@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, clearSession, sessionUser } from './api.js';
 import { DataProvider, useData, useUnread } from './data.jsx';
-import { CarBuildLoader, Icon, OverlayHost, ToastHost, useToast, useTopProgress, VerifiedBadge } from './ui.jsx';
+import { CarBuildLoader, Icon, OverlayHost, ToastHost, useToast, useTopProgress } from './ui.jsx';
+import { VerifiedMedal } from './medal.jsx';
 import { OverlayRenderer } from './overlays.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
@@ -63,7 +64,7 @@ function Sidebar({ pending, unreadCount, chatCount }) {
         <div>
           <b>
             {(user && user.name) || 'Owner'}
-            {(user && user.kyc_status === 'approved') && <VerifiedBadge />}
+            {(user && user.kyc_status === 'approved') && <VerifiedMedal small />}
           </b>
           <small>Car owner</small>
         </div>
