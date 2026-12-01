@@ -55,12 +55,19 @@ const DOC_CHOICES = {
   ],
 };
 
-const TONE = {
-  approved: { bg: 'color-mix(in srgb, var(--ok) 16%, transparent)', fg: 'var(--ok)', glyph: '✓' },
-  pending: { bg: 'color-mix(in srgb, var(--acc) 14%, transparent)', fg: 'var(--acc)', glyph: '…' },
-  rejected: { bg: 'color-mix(in srgb, var(--bad) 14%, transparent)', fg: 'var(--bad)', glyph: '!' },
-  action: { bg: 'var(--line)', fg: 'var(--mut)', glyph: '+' },
+/**
+ * The chip beside each step's name. The reference reads state at a glance in
+ * the card itself, so the tone and the word always agree.
+ */
+const TAG = {
+  approved: 'Done',
+  pending: 'In review',
+  rejected: 'Action needed',
+  action: 'Action needed',
 };
+
+/** The mark inside each step's circle. Colours come from the card's tone class. */
+const GLYPH = { approved: '✓', pending: '…', rejected: '!', action: '+' };
 
 export default function Kyc() {
   const { kyc, profile, cars, reload, errors } = useData();
@@ -136,8 +143,19 @@ export default function Kyc() {
 
   const done = steps.filter((s) => s.tone === 'approved').length;
   const total = steps.length;
-  const dash = 327;
-  const offset = dash - dash * (grown ? done / total : 0);
+  // The badge reads the same count as the ring: an account is only called
+  // verified when every step is done, so a green pill can never sit above a
+  // list that still asks for three uploads. A rejection keeps its own word.
+  const badge = user?.kyc_status === 'rejected'
+    ? { cls: 'd', label: 'KYC rejected' }
+    : done === total
+      ? { cls: 'a', label: 'KYC approved' }
+      : { cls: 'pend', label: 'KYC pending' };
+  // The arc is r=70 in a 160 box, so the track is 2πr long. A full ring is
+  // drawn from that number rather than from the old 327, which left a visible
+  // gap at 5/5 and made a fresh account's ring look empty.
+  const ARC = 439.8;
+  const offset = ARC * (1 - (grown ? done / total : 0));
 
   async function upload(step, file) {
     if (!file || !step.docType) return;
@@ -181,49 +199,43 @@ export default function Kyc() {
           <h2>Get <em>verified</em></h2>
           <p>Approved steps are what make a listing bookable.</p>
         </div>
-        <span className={`tag ${user?.kyc_status === 'approved' ? 'a' : user?.kyc_status === 'rejected' ? 'd' : ''}`}>
-          KYC {user?.kyc_status || 'pending'}
-        </span>
+        <span className={`tag ${badge.cls}`}>{badge.label}</span>
       </div>
 
       {errors.kyc && <div className="alert err">{errors.kyc}</div>}
       {err && <div className="alert err">{err}</div>}
 
       <div className="vr">
-        <div className="c rg">
-          <div style={{ position: 'relative', width: 170, height: 170, margin: '0 auto' }}>
-            <svg viewBox="0 0 120 120" aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
-              <circle className="t" cx="60" cy="60" r="52" />
-              <circle className="p" cx="60" cy="60" r="52"
-                strokeDasharray={dash} strokeDashoffset={offset} />
+        <div className="c kyc-ring">
+          <div className="ring-wrap">
+            <svg viewBox="0 0 160 160" aria-hidden="true">
+              <circle className="trk" cx="80" cy="80" r="70" />
+              <circle className="arc" cx="80" cy="80" r="70"
+                strokeDasharray={ARC} strokeDashoffset={offset} />
             </svg>
-            <div style={{
-              position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center',
-            }}>
-              <div>
-                <div style={{ font: '300 44px Fraunces', lineHeight: 1 }}>{done}/{total}</div>
-                <div className="mt" style={{ fontSize: 12 }}>steps done</div>
-              </div>
+            <div className="ring-n">
+              <div><b>{done}</b>/{total}</div>
+              <small>steps done</small>
             </div>
           </div>
-          <p className="mt" style={{ marginTop: 18 }}>
-            {(kyc?.required_docs || []).length} document{(kyc?.required_docs || []).length === 1 ? '' : 's'} required
-            {kyc?.complete ? ' · all received' : ' · still outstanding'}
+          <p className="mt">
+            {done === total
+              ? 'All steps complete. You’re verified!'
+              : `${total - done} step${total - done === 1 ? '' : 's'} still outstanding`}
           </p>
         </div>
 
         <div>
           {steps.map((step) => {
-            const tone = TONE[step.tone];
             return (
-              <div className="vs c" key={step.key}>
-                <span className="ic" style={{ background: tone.bg, color: tone.fg }} aria-hidden="true">
-                  {tone.glyph}
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <b>{step.label}</b>
-                  <div className="mt" style={{ fontSize: 13 }}>{step.text}</div>
-                  {step.hint && <div className="mt" style={{ fontSize: 12, marginTop: 2 }}>{step.hint}</div>}
+              <div className={`vs c kyc-step ${step.tone}`} key={step.key}>
+                <span className="ic" aria-hidden="true">{GLYPH[step.tone]}</span>
+                <div className="st-b">
+                  <div className="st-t">
+                    <b>{step.label}</b>
+                    <span className="st-tag">{TAG[step.tone]}</span>
+                  </div>
+                  <div className="st-d">{step.hint ? `${step.text} · ${step.hint}` : step.text}</div>
                 </div>
 
                 {step.docType && (

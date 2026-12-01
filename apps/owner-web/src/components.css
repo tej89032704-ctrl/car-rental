@@ -345,3 +345,63 @@
 .oh .doc-row { align-items: center; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .oh .doc-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .oh .doc-file { max-width: 220px; font-size: 12px; }
+
+/* Verification (KYC) page: the progress ring plus one card per step, where the
+   card's left edge, icon and chip carry the state -- done, waiting on review,
+   or needs an upload -- so the list reads without hunting for the colour key. */
+.oh { --amb: #f59e0b; --amb-tx: #b45309; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oh { --amb-tx: #fbbf24; } }
+:root[data-theme="dark"] .oh { --amb-tx: #fbbf24; }
+
+.oh .kyc-ring { padding: 32px 20px; text-align: center; }
+.oh .kyc-ring .ring-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 16px; }
+.oh .kyc-ring svg { width: 160px; height: 160px; transform: rotate(-90deg); overflow: visible; }
+.oh .kyc-ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+.oh .kyc-ring .trk { stroke: var(--line); }
+.oh .kyc-ring .arc { stroke: var(--acc); transition: stroke-dashoffset 1.2s cubic-bezier(.2, .8, .2, 1); }
+.oh .kyc-ring .ring-wrap:hover .arc { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--acc) 55%, transparent)); }
+.oh .kyc-ring .ring-n {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  font: 300 38px/1 Fraunces, Georgia, serif;
+}
+.oh .kyc-ring .ring-n b { font-weight: 300; }
+.oh .kyc-ring .ring-n small { font: 12px 'Instrument Sans', system-ui, sans-serif; color: var(--mut); }
+.oh .kyc-ring p { font-size: 13px; }
+
+.oh .kyc-step { border-left: 4px solid transparent; }
+.oh .kyc-step .st-b { flex: 1; min-width: 0; }
+.oh .kyc-step .st-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+.oh .kyc-step .st-d { font-size: 13px; color: var(--mut); margin-top: 2px; }
+.oh .kyc-step .st-tag { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+
+.oh .kyc-step.approved {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 12%, transparent), transparent);
+  border-color: color-mix(in srgb, var(--ok) 28%, transparent);
+  border-left-color: var(--ok);
+}
+.oh .kyc-step.approved .ic { background: var(--ok); color: #fff; }
+.oh .kyc-step.approved .st-tag { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+
+.oh .kyc-step.pending, .oh .kyc-step.action { border-left-color: var(--amb); }
+.oh .kyc-step.pending .ic, .oh .kyc-step.action .ic {
+  background: color-mix(in srgb, var(--amb) 18%, transparent); color: var(--amb-tx);
+}
+.oh .kyc-step.pending .st-tag, .oh .kyc-step.action .st-tag {
+  background: color-mix(in srgb, var(--amb) 20%, transparent); color: var(--amb-tx);
+}
+.oh .kyc-step.pending .ic { animation: kyc-pulse 2s ease-out infinite; }
+.oh .kyc-step.action:hover { border-color: var(--amb); }
+
+.oh .kyc-step.rejected { border-left-color: var(--bad); }
+.oh .kyc-step.rejected .ic { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.oh .kyc-step.rejected .st-tag { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+
+.oh .tag.pend { color: var(--amb-tx); background: color-mix(in srgb, var(--amb) 20%, transparent); }
+.oh .tag.pend::before {
+  content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: currentColor; margin-right: 7px; animation: kyc-blink 1.4s infinite;
+}
+
+@keyframes kyc-pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, .5); } 70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+@keyframes kyc-blink { 50% { opacity: .25; } }
