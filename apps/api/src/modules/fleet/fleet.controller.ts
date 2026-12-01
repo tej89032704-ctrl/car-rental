@@ -14,6 +14,10 @@ const carSchema = z.object({
   transmission: z.enum(['manual', 'automatic']),
   fuel_type: z.enum(['petrol', 'diesel', 'ev', 'cng']),
   seats: z.coerce.number().int().min(2).max(12),
+  // Where this car is rented from. Optional, because a car is created before
+  // the owner picks a location; empty clears it back to the owner's city.
+  city: z.string().max(80).optional(),
+  state: z.string().max(80).optional(),
 });
 const pricingSchema = z.object({
   daily_rate_paise: z.coerce.number().int().positive(),
