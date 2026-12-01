@@ -31,20 +31,6 @@ export function Icon({ name, size = 20, ...rest }) {
   );
 }
 
-/* The tick that follows an approved owner's name, so a verified account reads
-   at a glance instead of being a pill three lines down the page. */
-export function VerifiedBadge({ label = 'Verified', title = 'KYC verified' }) {
-  return (
-    <span className="vokb" title={title} role="img" aria-label={title}>
-      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor"
-        strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M20 6L9 17l-5-5" />
-      </svg>
-      {label}
-    </span>
-  );
-}
-
 /* ------------------------------- toasts --------------------------------- */
 const ToastCtx = createContext(() => {});
 let toastSeq = 0;

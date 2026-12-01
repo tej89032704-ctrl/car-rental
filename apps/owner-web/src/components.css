@@ -116,17 +116,8 @@
 .fw-normal { font-weight: 400; }
 .h-fit { height: fit-content; }
 
-/* ── Verified tick ── */
-.vokb {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 10px 4px 8px; border-radius: 99px;
-  background: color-mix(in srgb, var(--ok) 16%, transparent);
-  color: var(--ok); font-size: 11px; font-weight: 600; letter-spacing: .02em;
-  line-height: 1.35; white-space: nowrap; vertical-align: middle;
-}
-.vokb svg { flex: none; }
+/* ── Owner name row in the rail card ── */
 .oh .us b { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.oh .us b > .vokb { font-size: 10px; padding: 3px 8px 3px 6px; }
 
 /* ── Verified medal ──
    A layered 3D shield: back plate, rim, faceted face and a travelling shine,
