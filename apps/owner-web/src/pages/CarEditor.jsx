@@ -85,8 +85,10 @@ export default function CarEditor() {
   // Save only this car's location: the same suggestion lists the profile uses,
   // and an arbitrary town is still accepted, because not every town is bundled.
   async function saveLocation() {
-    const city = canonicalCity(place.city, place.state);
-    const state = place.state.trim() ? canonicalState(place.state) : stateOfCity(city);
+    const typedCity = String(place.city ?? '');
+    const typedState = String(place.state ?? '');
+    const city = canonicalCity(typedCity, typedState);
+    const state = typedState.trim() ? canonicalState(typedState) : stateOfCity(city);
     await act(async () => {
       await api(`/cars/${id}`, { method: 'PATCH', body: { city: city || '', state: state || '' } });
       return {
@@ -172,12 +174,12 @@ export default function CarEditor() {
           <div className="form-group">
             <label className="f" htmlFor="car-state">State</label>
             <SuggestInput id="car-state" inputClassName="f" value={place.state} ariaLabel="State this car is rented from"
-              onChange={(state) => setPlace({ ...place, state })} options={stateOptions} placeholder="Karnataka" />
+              onChange={(e) => setPlace({ ...place, state: e.target.value })} options={stateOptions} placeholder="Karnataka" />
           </div>
           <div className="form-group">
             <label className="f" htmlFor="car-city">City</label>
             <SuggestInput id="car-city" inputClassName="f" value={place.city} ariaLabel="City this car is rented from"
-              onChange={(city) => setPlace({ ...place, city })} options={cityOptions} placeholder="Bengaluru" />
+              onChange={(e) => setPlace({ ...place, city: e.target.value })} options={cityOptions} placeholder="Bengaluru" />
           </div>
         </div>
         <p className="muted" style={{ marginTop: 10 }}>
