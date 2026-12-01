@@ -257,17 +257,21 @@ function Shell() {
   const pendingCount = requests.filter((r) => r.status === 'requested').length;
   const unreadCount = unread.length;
 
+  /* .oh wraps the overlay host as well as the panel: every sheet rule in the
+     theme is written as ".oh .mdl" / ".oh .sheet" / ".oh .fg", so a host
+     parked outside it opened as an unstyled zero-height div -- the click
+     worked and nothing appeared. */
   return (
-    <OverlayHost
-      overlay={overlay}
-      setOverlay={setOverlay}
-      render={(o) => (
-        <OverlayRenderer overlay={o} close={() => setOverlay(null)}
-          open={(type, payload) => setOverlay({ type, payload })}
-          toast={toast} go={navigate} bellShake={shakeBell} />
-      )}
-    >
-      <div className="oh">
+    <div className="oh">
+      <OverlayHost
+        overlay={overlay}
+        setOverlay={setOverlay}
+        render={(o) => (
+          <OverlayRenderer overlay={o} close={() => setOverlay(null)}
+            open={(type, payload) => setOverlay({ type, payload })}
+            toast={toast} go={navigate} bellShake={shakeBell} />
+        )}
+      >
         <div className="amb" aria-hidden="true"><i /><i /><i /></div>
         <div className="pb" id="pb" />
         <Sidebar pending={pendingCount} unreadCount={unreadCount} chatCount={chatCount} />
@@ -282,8 +286,8 @@ function Shell() {
             </Routes>
           </div>
         </main>
-      </div>
-    </OverlayHost>
+      </OverlayHost>
+    </div>
   );
 }
 

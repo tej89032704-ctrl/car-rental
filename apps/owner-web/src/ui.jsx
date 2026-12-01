@@ -111,8 +111,8 @@ export function OverlayHost({ overlay, setOverlay, render, children }) {
       {/* The panel has to live inside this provider: sections call
           useOverlay().open() to raise a drawer, and outside it they get the
           inert default, so every card click and header button goes quiet.
-          The sheet stays a sibling of .oh, which is what keeps the toast rail
-          (z70) below it (z80) instead of trapped in the panel's context. */}
+          The caller wraps this provider in .oh, so the ".oh .sheet" rules reach the
+          host below; parked outside it, the sheet opened with no styles at all. */}
       {children}
       <div
         className={`mdl ${overlay ? 'on' : ''}`}
