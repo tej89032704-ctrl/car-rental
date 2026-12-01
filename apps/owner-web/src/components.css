@@ -199,8 +199,11 @@
    Four status cards, each tinted with the colour of what it reports. Every
    card carries --c as an "r,g,b" triple so the icon, bar, spotlight and glow
    can all be mixed from it. */
-.gl { margin-top: 32px; }
-.gl-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+/* The panel ships `.oh *{margin:0}`; these need to out-specify it, so every
+   rule below that carries spacing is scoped to .oh. */
+.oh .gl { margin-top: 32px; }
+.oh .gl-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+.gl-head { display: flex; align-items: center; gap: 12px; }
 .gl-head h2 {
   margin: 0; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase;
   color: var(--mut); font-weight: 700; border-left: 3px solid var(--mut); padding-left: 10px;
@@ -229,10 +232,10 @@
 }
 .gl-card:hover::before { opacity: 1; }
 
-.gl-bar { display: block; height: 3px; width: 22px; border-radius: 3px; margin-bottom: 12px; background: rgb(var(--c)); transition: width .4s; }
+.oh .gl-bar { display: block; height: 3px; width: 22px; border-radius: 3px; margin-bottom: 12px; background: rgb(var(--c)); transition: width .4s; }
 .gl-card:hover .gl-bar { width: 64px; }
 .gl-val { position: relative; z-index: 2; font: 500 1.65rem/1.1 Fraunces, Georgia, serif; transition: color .3s; }
-.gl-lbl {
+.oh .gl-lbl {
   position: relative; z-index: 2; margin-top: 10px; font-family: var(--font-mono, ui-monospace), Consolas, monospace;
   font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); transition: color .3s, opacity .2s;
 }
@@ -285,7 +288,7 @@
 .gl-prg { stroke: rgb(var(--c)); stroke-dasharray: 75.4; stroke-dashoffset: 75.4; transform: rotate(-90deg); transform-origin: center; }
 .gl-r.on .gl-prg { stroke-dashoffset: 0; animation: gl-ringfill 1.6s .5s cubic-bezier(.3, .7, .2, 1) both, gl-glow 2.8s 2.2s ease-in-out infinite; }
 .gl-r:hover .gl-ico svg { animation: gl-spin .9s cubic-bezier(.3, .7, .2, 1); }
-.gl-meter { position: relative; z-index: 2; height: 6px; border-radius: 6px; background: rgba(var(--c), .15); margin-top: 14px; overflow: hidden; }
+.oh .gl-meter { position: relative; z-index: 2; height: 6px; border-radius: 6px; background: rgba(var(--c), .15); margin-top: 14px; overflow: hidden; }
 .gl-meter b {
   display: block; height: 100%; border-radius: 6px;
   background: repeating-linear-gradient(45deg, rgb(var(--c)) 0 8px, rgba(var(--c), .7) 8px 16px);
