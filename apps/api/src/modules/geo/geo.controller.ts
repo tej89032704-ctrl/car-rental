@@ -119,6 +119,18 @@ export class GeoController {
 
     const address = await reverseGeocode(latitude, longitude);
     if (address === null) return { address: null, unavailable: true };
-    return { address };
+    // An allowlist, not the internal object: `county` is the last-resort city
+    // the lookup falls back to when nothing better is known, and it is a
+    // revenue district ("Bangalore South"), so sending it would invite the
+    // form to store a name nobody writes as their city.
+    return {
+      address: {
+        address_line: address.address_line,
+        city: address.city,
+        state: address.state,
+        pincode: address.pincode,
+        label: address.label,
+      },
+    };
   }
 }
