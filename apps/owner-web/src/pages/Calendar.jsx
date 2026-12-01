@@ -66,16 +66,17 @@ export default function Calendar() {
   const y = month.getFullYear();
   const m = month.getMonth();
 
-  // Only an approved car can be paused day by day: a draft or a car in review
-  // is not bookable, so blocking it would be busywork.
-  const approved = useMemo(() => (cars || []).filter((c) => c.status === 'active'), [cars]);
-  const car = approved.find((c) => c.id === carId) || null;
+  // Every car in the fleet is listed, not only the approved ones: the car page
+  // lets an owner block days on a draft or a car in review too, and a block the
+  // calendar refused to show would look like it had been thrown away.
+  const fleet = useMemo(() => (cars || []).filter((c) => c.status !== 'deleted'), [cars]);
+  const car = fleet.find((c) => c.id === carId) || null;
 
-  // Default to the first approved car once the fleet has loaded.
+  // Default to the first car once the fleet has loaded.
   useEffect(() => {
-    if (!carId && approved.length) setCarId(approved[0].id);
-    if (carId && !approved.some((c) => c.id === carId)) setCarId(approved[0]?.id || '');
-  }, [approved, carId]);
+    if (!carId && fleet.length) setCarId(fleet[0].id);
+    if (carId && !fleet.some((c) => c.id === carId)) setCarId(fleet[0]?.id || '');
+  }, [fleet, carId]);
 
   // The selected car's availability for the displayed month. The `live` flag
   // keeps a fast double-click on › from letting the previous month's response
@@ -185,9 +186,11 @@ export default function Calendar() {
           <p className="ey">Fleet calendar</p>
           <h2>{first.toLocaleDateString('en', { month: 'long' })} <em>{y}</em></h2>
           <p className="mt">
-            {car
-              ? `Tap a day to block or reopen it for ${car.make} ${car.model} (${car.plate_number}). Days a booking covers stay open.`
-              : 'Bookings across your fleet. Add and approve a car to block its days here.'}
+            {!car
+              ? 'Bookings across your fleet. Add a car to block its days here.'
+              : car.status === 'active'
+                ? `Tap a day to block or reopen it for ${car.make} ${car.model} (${car.plate_number}). Days a booking covers stay open.`
+                : `Blocked days for ${car.make} ${car.model} (${car.plate_number}). ${car.status === 'draft' ? 'This car is still a draft' : 'This car is not approved yet'}, so it cannot be booked until it is approved.`}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -201,7 +204,7 @@ export default function Calendar() {
         </div>
       </div>
 
-      {approved.length > 0 && (
+      {fleet.length > 0 && (
         <div className="card" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
           <label className="f" style={{ display: 'flex', gap: 10, alignItems: 'center', maxWidth: 420 }}>
             <span className="muted" style={{ whiteSpace: 'nowrap' }}>Car</span>
@@ -211,8 +214,10 @@ export default function Calendar() {
               onChange={(e) => { setCarId(e.target.value); setDraft(new Map()); setErr(''); }}
               aria-label="Car to block days for"
             >
-              {approved.map((c) => (
-                <option key={c.id} value={c.id}>{c.make} {c.model} · {c.plate_number}</option>
+              {fleet.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.make} {c.model} · {c.plate_number}{c.status === 'active' ? '' : ` (${c.status === 'draft' ? 'draft' : 'not approved'})`}
+                </option>
               ))}
             </select>
           </label>
