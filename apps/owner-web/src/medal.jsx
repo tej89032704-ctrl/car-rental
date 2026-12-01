@@ -46,17 +46,19 @@ export function useMedalTone() {
   return [tone, setTone];
 }
 
+/* Every part of the medal is prefixed: the panel already owns short global
+   class names like .b and .a, and an unprefixed span would wear a button. */
 const LAYERS = (
   <>
-    <span className="vm-l back" />
-    <span className="vm-l e1" />
-    <span className="vm-l e2" />
-    <span className="vm-l e3" />
-    <span className="vm-l rim" />
-    <span className="vm-l face" />
-    <span className="vm-l facets" />
-    <span className="vm-l shine" />
-    <svg className="vm-tick sh" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5" /></svg>
+    <span className="vm-l vm-bk" />
+    <span className="vm-l vm-e1" />
+    <span className="vm-l vm-e2" />
+    <span className="vm-l vm-e3" />
+    <span className="vm-l vm-rim" />
+    <span className="vm-l vm-face" />
+    <span className="vm-l vm-facets" />
+    <span className="vm-l vm-shine" />
+    <svg className="vm-tick vm-tick-ghost" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5" /></svg>
     <svg className="vm-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5" /></svg>
   </>
 );
@@ -139,9 +141,9 @@ export function VerifiedMedal({ label = 'Verified', small = false, title = 'Veri
             <span className={`vm-badge${grabbing ? ' grab' : ''}`} ref={badgeRef}>{LAYERS}</span>
           </span>
           <span className="vm-shadow" />
-          <span className="vm-sp a">✦</span>
-          <span className="vm-sp b">✦</span>
-          <span className="vm-sp c">✦</span>
+          <span className="vm-sp vm-spa">✦</span>
+          <span className="vm-sp vm-spb">✦</span>
+          <span className="vm-sp vm-spc">✦</span>
         </span>
       </span>
       {!small && label && <span className="vm-text">{label}</span>}

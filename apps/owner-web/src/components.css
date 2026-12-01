@@ -145,42 +145,42 @@
 
 .vm-glow { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--c2), transparent 65%);
   opacity: .5; filter: blur(9px); animation: vm-pulse 3s ease-in-out infinite; }
-.vm-scene { perspective: 600px; width: 54px; height: 62px; cursor: grab; touch-action: none; position: relative; }
+.vm-scene { display: block; perspective: 600px; width: 54px; height: 62px; cursor: grab; touch-action: none; position: relative; }
 .vm-scene.active { cursor: grabbing; }
-.vm-badge { width: 54px; height: 62px; position: relative; transform-style: preserve-3d;
+.vm-badge { display: block; width: 54px; height: 62px; position: relative; transform-style: preserve-3d;
   transform: rotateX(-8deg); animation: vm-spin 8s linear infinite; }
 .vm-scene.active .vm-badge, .vm-badge.grab { animation: none; }
 
 .vm-l { position: absolute; inset: 0;
   clip-path: polygon(50% 0, 94% 13%, 94% 52%, 84% 76%, 50% 100%, 16% 76%, 6% 52%, 6% 13%); }
-.vm-l.back, .vm-l.e1 { background: var(--c3); }
-.vm-l.back { transform: translateZ(-6px); }
-.vm-l.e1 { transform: translateZ(-3px); }
-.vm-l.e2 { background: var(--c2); }
-.vm-l.e3 { background: var(--c3); transform: translateZ(3px); }
-.vm-l.rim { transform: translateZ(6px);
+.vm-bk, .vm-e1 { background: var(--c3); }
+.vm-bk { transform: translateZ(-6px); }
+.vm-e1 { transform: translateZ(-3px); }
+.vm-e2 { background: var(--c2); }
+.vm-e3 { background: var(--c3); transform: translateZ(3px); }
+.vm-rim { transform: translateZ(6px);
   background: conic-gradient(from 20deg, var(--c1), var(--c3), var(--c1), var(--c2), var(--c3), var(--c1)); }
-.vm-l.face, .vm-l.facets, .vm-l.shine { inset: 9% 12%; }
-.vm-l.face { transform: translateZ(7px); background: linear-gradient(155deg, var(--c1) 0%, var(--c2) 45%, var(--c3) 100%); }
-.vm-l.facets { transform: translateZ(7.5px);
+.vm-face, .vm-facets, .vm-shine { inset: 9% 12%; }
+.vm-face { transform: translateZ(7px); background: linear-gradient(155deg, var(--c1) 0%, var(--c2) 45%, var(--c3) 100%); }
+.vm-facets { transform: translateZ(7.5px);
   background: conic-gradient(from 0deg at 50% 42%, #fff6 0 12%, #0000 12% 25%, #0003 25% 37%, #0000 37% 50%, #fff5 50% 62%, #0000 62% 75%, #0003 75% 87%, #0000 87%); }
-.vm-l.shine { transform: translateZ(8px);
+.vm-shine { transform: translateZ(8px);
   background: linear-gradient(115deg, transparent 35%, #fffd 48%, transparent 60%);
   background-size: 250% 100%; animation: vm-shine 3.2s ease-in-out infinite; }
 
 .vm-tick { position: absolute; left: 14px; top: 17px; width: 26px; height: 26px;
   transform: translateZ(14px); filter: drop-shadow(0 2px 1px #0007); }
 .vm-tick path { fill: none; stroke: var(--tk); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-.vm-tick.sh { transform: translateZ(8.5px); filter: none; opacity: .35; }
-.vm-tick.sh path { stroke: #000; }
+.vm-tick-ghost { transform: translateZ(8.5px); filter: none; opacity: .35; }
+.vm-tick-ghost path { stroke: #000; }
 
 .vm-shadow { position: absolute; bottom: -2px; width: 34px; height: 6px; border-radius: 50%;
   background: #0006; filter: blur(3px); animation: vm-sh 8s linear infinite; }
 .vm-sp { position: absolute; color: var(--c1); font-size: 11px; animation: vm-tw 2.4s ease-in-out infinite;
   pointer-events: none; text-shadow: 0 0 6px var(--c2); }
-.vm-sp.a { top: -2px; right: -2px; }
-.vm-sp.b { bottom: 12px; left: -4px; animation-delay: .8s; }
-.vm-sp.c { top: 24px; right: -8px; animation-delay: 1.5s; font-size: 8px; }
+.vm-spa { top: -2px; right: -2px; }
+.vm-spb { bottom: 12px; left: -4px; animation-delay: .8s; }
+.vm-spc { top: 24px; right: -8px; animation-delay: 1.5s; font-size: 8px; }
 
 .vm-text { font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px; color: var(--vtext-ink);
   background: linear-gradient(135deg, var(--c1), var(--c2));
@@ -201,5 +201,5 @@
 @keyframes vm-pulse { 50% { opacity: .25; transform: scale(.9); } }
 @keyframes vm-tw { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) {
-  .vm-badge, .vm-l.shine, .vm-shadow, .vm-glow, .vm-sp { animation: none !important; }
+  .vm-badge, .vm-shine, .vm-shadow, .vm-glow, .vm-sp { animation: none !important; }
 }
