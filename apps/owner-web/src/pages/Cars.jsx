@@ -4,6 +4,7 @@ import { useCarStats, useData } from '../data.jsx';
 import { carColor, greet, inr, inrP, pad2, shortDate, todayISO } from '../lib.js';
 import { useOverlay } from '../ui.jsx';
 import CarArt from '../CarArt.jsx';
+import { useUploadUrl } from '../Photo.jsx';
 
 /**
  * The fleet dashboard: greeting, a four-card live strip, a 30-day revenue
@@ -84,21 +85,12 @@ function Spark({ series }) {
 }
 
 /** The card's stage: the owner's own cover photo when they uploaded one, and
- *  the drawn car when they have not (the Toy Car art is still the fallback, so a
- *  fleet with no photos never shows a hole). Photos are served from /uploads,
- *  which can be missing after a redeploy, so a failed load falls back too. */
+ *  the drawn car when they have not — so a fleet with no photos, or one whose
+ *  bytes are no longer there, never shows a hole. */
 function CarShot({ car }) {
-  const [broken, setBroken] = useState(false);
-  if (car.cover_photo && !broken) {
-    return (
-      <img
-        className="shot"
-        src={car.cover_photo}
-        alt={`${car.make} ${car.model}`}
-        loading="lazy"
-        onError={() => setBroken(true)}
-      />
-    );
+  const photo = useUploadUrl(car.cover_photo);
+  if (photo) {
+    return <img className="shot" src={photo} alt={`${car.make} ${car.model}`} />;
   }
   return <CarArt category={car.category} color={carColor(car.id)} />;
 }

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { RcVerifyBlock, verificationPillClass } from '../../../../packages/shared/src/RcVerify.jsx';
 import PrivateDocument from '../../../../packages/shared/src/PrivateDocument.jsx';
+import Photo from '../Photo.jsx';
 import { Stars, RatingSummary } from '../../../../packages/shared/src/Reviews.jsx';
 
 /** The five document types the API accepts, in the order an owner meets them. */
@@ -100,7 +101,7 @@ export default function CarEditor() {
       <div className="card">
         <h2>Photos ({car.photos.length}/4 minimum)</h2>
         <div className="photo-grid">
-          {car.photos.map((p) => <img key={p.id} src={p.file_url} className="photo-thumb" />)}
+          {car.photos.map((p) => <Photo key={p.id} url={p.file_url} className="photo-thumb" alt="Car photo" />)}
         </div>
         <div className="form-group mt-10">
           <input type="file" accept="image/*" multiple onChange={(e) => e.target.files.length && act(() => api(`/cars/${id}/photos`, { method: 'POST', form: (() => { const fd = new FormData(); for (const f of e.target.files) fd.append('files', f); return fd; })() }))} />
