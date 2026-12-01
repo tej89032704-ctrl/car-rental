@@ -37,6 +37,12 @@ export class PaymentsController {
     return await this.payments.ownerPurchases(req.user.id);
   }
 
+  /** One receipt in full: every field the transaction row carries. */
+  @Roles('car_owner') @Get('payments/purchases/:id')
+  async purchase(@Req() req: any, @Param('id') id: string) {
+    return await this.payments.ownerPurchase(req.user.id, id);
+  }
+
   @Roles('car_owner') @Get('payments/earnings')
   async earnings(@Req() req: any) {
     return await this.payments.earningsFor(req.user.id);

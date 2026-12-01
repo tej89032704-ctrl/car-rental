@@ -429,6 +429,115 @@ function ReqDrawer({ bookingId, close, toast, bellShake }) {
 
 const BODY_OPTIONS = ['hatchback', 'sedan', 'suv', 'luxury', 'van'];
 
+/* -------------------------------------------------------------- purchase --- */
+
+/** The ledger's own words for a value, so the receipt never shows a raw enum. */
+const TX_TYPE = {
+  subscription_owner: 'Owner membership',
+  renter_lifetime: 'Renter lifetime',
+};
+const TX_METHOD = { online: 'Online', cash_upi_offline: 'Cash / UPI (offline)' };
+const when = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+};
+
+function DetailRow({ label, value, mono }) {
+  return (
+    <div className="ln" style={{ padding: '11px 0', alignItems: 'baseline' }}>
+      <span className="mt">{label}</span>
+      <b style={{
+        textAlign: 'right', fontWeight: 500, fontSize: 13,
+        wordBreak: mono ? 'break-all' : 'normal',
+        fontFamily: mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined,
+      }}>{value}</b>
+    </div>
+  );
+}
+
+/**
+ * One purchase in full. The list beside it carries only what a row can show --
+ * date, status, amount -- so this reads the transaction back from the API and
+ * prints every field the ledger holds, including the reference the owner would
+ * quote when asking about a charge.
+ */
+function PurchaseDrawer({ purchaseId, close }) {
+  const [tx, setTx] = useState(null);
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    api(`/payments/purchases/${purchaseId}`)
+      .then((d) => { if (live) setTx(d); })
+      .catch((e) => { if (live) setErr(e.message || 'Could not load this purchase'); });
+    return () => { live = false; };
+  }, [purchaseId]);
+
+  if (err) {
+    return (
+      <div className="dp">
+        <CloseBtn onClick={close} />
+        <p className="err">{err}</p>
+        <button className="o" style={{ marginTop: 14 }} onClick={close}>Close</button>
+      </div>
+    );
+  }
+
+  if (!tx) {
+    return (
+      <div className="dp">
+        <CloseBtn onClick={close} />
+        <p className="mt">Loading the receipt…</p>
+      </div>
+    );
+  }
+
+  const captured = tx.status === 'captured';
+
+  return (
+    <>
+      <CloseBtn onClick={close} />
+      <div className="dp">
+        <div className="ey">Receipt</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <b style={{ fontSize: 30, letterSpacing: '-.02em' }}>{inrP(tx.amount_paise)}</b>
+          <em className="dl" style={{
+            marginLeft: 0,
+            color: captured ? 'var(--ok)' : 'var(--mut)',
+            background: captured ? 'color-mix(in srgb, var(--ok) 13%, transparent)' : 'var(--line)',
+          }}>{tx.status}</em>
+        </div>
+        <p className="mt" style={{ margin: '6px 0 2px' }}>
+          {tx.note || TX_TYPE[tx.type] || tx.type}
+        </p>
+
+        <div style={{ marginTop: 14 }}>
+          <DetailRow label="Paid on" value={when(tx.created_at)} />
+          <DetailRow label="Purpose" value={TX_TYPE[tx.type] || tx.type} />
+          <DetailRow label="Method" value={TX_METHOD[tx.method] || tx.method} />
+          <DetailRow label="Amount" value={inrP(tx.amount_paise)} />
+          <DetailRow label="Reference" value={tx.id} mono />
+          <DetailRow label="Booking" value={tx.booking_id || 'Membership — not a booking'} />
+          <DetailRow label="Paid by" value={tx.payer_id} mono />
+          <DetailRow label="Paid to" value={tx.payee_id || 'CAR-ENT'} mono={!!tx.payee_id} />
+          <DetailRow label="Recorded by" value={tx.created_by} mono />
+          <DetailRow label="Last updated" value={when(tx.updated_at)} />
+        </div>
+
+        <p className="mt" style={{ margin: '14px 0 0' }}>
+          This is the payment record as the server holds it. Quote the reference if you
+          ever need to ask about this charge.
+        </p>
+
+        <button className="o" style={{ marginTop: 18 }} onClick={close}>Close</button>
+      </div>
+    </>
+  );
+}
+
 function AddCarModal({ close, toast, go }) {
   const { reload } = useData();
   const [form, setForm] = useState({
@@ -693,6 +802,8 @@ export function OverlayRenderer({ overlay, close, open, toast, go, bellShake }) 
       return <AddCarModal close={close} toast={toast} go={go} />;
     case 'withdraw':
       return <WithdrawModal close={close} toast={toast} />;
+    case 'purchase':
+      return <PurchaseDrawer key={overlay.payload} purchaseId={overlay.payload} close={close} />;
     case 'palette':
       return <Palette close={close} go={go} open={open} />;
     default:

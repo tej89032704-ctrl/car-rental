@@ -249,6 +249,24 @@ export class PaymentsService {
     };
   }
 
+  /**
+   * One purchase, every column the ledger keeps for it — the receipt drawer.
+   *
+   * Scoped to the payer rather than looked up by id alone: a receipt is the
+   * owner's own money, and an id from someone else's ledger must read as
+   * "not found" rather than confirm that it exists.
+   */
+  async ownerPurchase(userId: string, id: string) {
+    const tx = await this.pdb()
+      .prepare(
+        `SELECT id, booking_id, payer_id, payee_id, amount_paise, type, method, status, note, created_at, updated_at, created_by
+           FROM transactions WHERE id = ? AND payer_id = ? AND type = 'subscription_owner'`,
+      )
+      .get(id, userId) as any;
+    if (!tx) throw new NotFoundException('Purchase not found');
+    return tx;
+  }
+
   async mySubscriptions(userId: string) {
     return await this.pdb().prepare(`SELECT * FROM subscriptions WHERE user_id = ? ORDER BY created_at DESC`).all(userId);
   }

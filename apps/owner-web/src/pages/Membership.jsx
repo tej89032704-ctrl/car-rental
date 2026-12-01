@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { inrP } from '../lib.js';
-import { useToast } from '../ui.jsx';
+import { useOverlay, useToast } from '../ui.jsx';
 
 /**
  * Membership and the purchases that pay for it.
@@ -30,6 +30,7 @@ const daysLeft = (iso) => {
 export default function Membership() {
   const { purchases, errors, reload } = useData();
   const toast = useToast();
+  const open = useOverlay().open;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [grew, setGrew] = useState(false);
@@ -177,12 +178,23 @@ export default function Membership() {
                 {day(t.created_at)} · {t.method || 'online'} · ref {String(t.id).slice(0, 8)}
               </small>
             </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
               <em className="dl" style={{
                 color: t.status === 'captured' ? 'var(--ok)' : 'var(--mut)',
                 background: t.status === 'captured' ? 'color-mix(in srgb, var(--ok) 13%, transparent)' : 'var(--line)',
               }}>{t.status}</em>
               <b>{inrP(t.amount_paise)}</b>
+              {/* The row can only carry date, status and amount; the drawer has
+                  the whole transaction, reference included. */}
+              <button
+                type="button"
+                className="o"
+                style={{ padding: '6px 14px', fontSize: 12 }}
+                aria-label={`View details for ${inrP(t.amount_paise)} paid on ${day(t.created_at)}`}
+                onClick={() => open('purchase', t.id)}
+              >
+                View
+              </button>
             </span>
           </div>
         ))}
