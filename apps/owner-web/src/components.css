@@ -194,3 +194,145 @@
 @media (prefers-reduced-motion: reduce) {
   .vm-badge, .vm-shine, .vm-shadow, .vm-glow, .vm-sp { animation: none !important; }
 }
+
+/* ── Account at a glance ──
+   Four status cards, each tinted with the colour of what it reports. Every
+   card carries --c as an "r,g,b" triple so the icon, bar, spotlight and glow
+   can all be mixed from it. */
+.gl { margin-top: 32px; }
+.gl-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+.gl-head h2 {
+  margin: 0; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--mut); font-weight: 700; border-left: 3px solid var(--mut); padding-left: 10px;
+}
+.gl-live { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--mut); font-variant-numeric: tabular-nums; }
+.gl-live i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; position: relative; }
+.gl-live i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; animation: gl-ping 1.8s ease-out infinite; }
+
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; animation: gl-rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+
+.gl-card {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  position: relative; min-height: 150px; padding: 22px 20px; border-radius: 20px;
+  background: var(--surf); border: 1px solid var(--line); overflow: hidden; outline: none;
+  transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .25s ease, box-shadow .3s, border-color .3s;
+}
+.gl-card:hover, .gl-card:focus-visible {
+  transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px);
+  border-color: rgb(var(--c)); box-shadow: 0 26px 40px -18px rgba(var(--c), .55);
+}
+.gl-card:focus-visible { outline: 2px solid rgb(var(--c)); outline-offset: 3px; }
+.gl-card::before {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx) var(--my), rgba(var(--c), .2), transparent 70%);
+}
+.gl-card:hover::before { opacity: 1; }
+
+.gl-bar { display: block; height: 3px; width: 22px; border-radius: 3px; margin-bottom: 12px; background: rgb(var(--c)); transition: width .4s; }
+.gl-card:hover .gl-bar { width: 64px; }
+.gl-val { position: relative; z-index: 2; font: 500 1.65rem/1.1 Fraunces, Georgia, serif; transition: color .3s; }
+.gl-lbl {
+  position: relative; z-index: 2; margin-top: 10px; font-family: var(--font-mono, ui-monospace), Consolas, monospace;
+  font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); transition: color .3s, opacity .2s;
+}
+.gl-ico {
+  position: absolute; z-index: 2; top: 18px; right: 18px; width: 46px; height: 46px;
+  display: grid; place-items: center; border-radius: 14px; background: rgba(var(--c), .12); color: rgb(var(--c));
+}
+.gl-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* KYC: radar sweep, scanline and a tick that draws itself */
+.gl-k { --c: 16, 185, 129; }
+.gl-k .gl-ico::before {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 70%, rgba(var(--c), .8));
+  -webkit-mask: radial-gradient(circle, transparent 21px, #000 22px); mask: radial-gradient(circle, transparent 21px, #000 22px);
+  animation: gl-spin 2.4s linear infinite;
+}
+.gl-k:hover .gl-ico { animation: gl-pop .6s; }
+.gl-scan {
+  position: absolute; left: 0; right: 0; height: 46px; top: -46px; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(var(--c), .2), transparent); animation: gl-scan 3.6s ease-in-out infinite;
+}
+.gl-tick { stroke-dasharray: 24; stroke-dashoffset: 0; animation: gl-draw .6s 1s both; }
+.gl-sp { position: absolute; z-index: 1; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c)); right: 41px; top: 41px; opacity: 0; pointer-events: none; }
+.gl-card:hover .gl-sp { animation: gl-fly 1s ease-out infinite; }
+.gl-sp.s2 { --dx: -34px; --dy: -26px; }
+.gl-sp.s3 { --dx: 30px; --dy: -30px; animation-delay: .2s; }
+.gl-sp.s4 { --dx: -30px; --dy: 28px; animation-delay: .4s; }
+
+/* Phone: rings while unverified, fills from the bottom on hover */
+.gl-p { --c: 249, 115, 22; cursor: pointer; }
+.gl-p .gl-ico { animation: gl-ring 3s ease-in-out infinite; transform-origin: 50% 60%; }
+.gl-p .gl-val { color: rgb(var(--c)); }
+.gl-arr { display: inline-block; transition: transform .25s; }
+.gl-p:hover .gl-arr { transform: translateX(10px); }
+.gl-fill { position: absolute; inset: 0; z-index: 0; background: linear-gradient(0deg, rgba(var(--c), .95), rgba(var(--c), .7)); transform: translateY(101%); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.gl-p:hover .gl-fill { transform: translateY(0); }
+.gl-p:hover .gl-val, .gl-p:hover .gl-lbl { color: #fff; }
+.gl-p:hover .gl-ico { animation: gl-ring .6s linear infinite; background: #ffffff33; color: #fff; }
+.gl-wave {
+  position: absolute; z-index: 1; top: 41px; right: 41px; width: 46px; height: 46px; margin: -23px -23px 0 0;
+  border-radius: 50%; border: 2px solid rgb(var(--c)); opacity: 0; animation: gl-wave 3s ease-out infinite; pointer-events: none;
+}
+.gl-wave.w2 { animation-delay: .25s; }
+
+/* Profile: progress ring, striped meter, percentage on hover */
+.gl-r { --c: 59, 130, 246; }
+.gl-r .gl-ico svg { width: 30px; height: 30px; overflow: visible; }
+.gl-trk { stroke: rgba(var(--c), .2); }
+.gl-prg { stroke: rgb(var(--c)); stroke-dasharray: 75.4; stroke-dashoffset: 75.4; transform: rotate(-90deg); transform-origin: center; }
+.gl-r.on .gl-prg { stroke-dashoffset: 0; animation: gl-ringfill 1.6s .5s cubic-bezier(.3, .7, .2, 1) both, gl-glow 2.8s 2.2s ease-in-out infinite; }
+.gl-r:hover .gl-ico svg { animation: gl-spin .9s cubic-bezier(.3, .7, .2, 1); }
+.gl-meter { position: relative; z-index: 2; height: 6px; border-radius: 6px; background: rgba(var(--c), .15); margin-top: 14px; overflow: hidden; }
+.gl-meter b {
+  display: block; height: 100%; border-radius: 6px;
+  background: repeating-linear-gradient(45deg, rgb(var(--c)) 0 8px, rgba(var(--c), .7) 8px 16px);
+  background-size: 22px 22px; animation: gl-stripe 1s linear infinite;
+}
+.gl-r:hover .gl-meter b { animation: gl-stripe .35s linear infinite; }
+.gl-pct {
+  position: absolute; z-index: 2; right: 20px; bottom: 18px; font: 700 .8rem ui-monospace, Consolas, monospace;
+  color: rgb(var(--c)); opacity: 0; transform: translateY(8px); transition: .3s;
+}
+.gl-r:hover .gl-pct { opacity: 1; transform: none; }
+
+/* Subscriptions: bubbles rise behind a breathing number */
+.gl-s { --c: 168, 85, 247; cursor: pointer; }
+.gl-s .gl-ico { animation: gl-bob 3s ease-in-out infinite; }
+.gl-s .gl-val { display: inline-block; animation: gl-breathe 2.6s ease-in-out infinite; }
+.gl-bub { position: absolute; z-index: 1; bottom: -12px; border-radius: 50%; background: rgba(var(--c), .25); animation: gl-rise-bub 6s ease-in infinite; pointer-events: none; }
+.gl-bub.b1 { left: 14%; width: 14px; height: 14px; }
+.gl-bub.b2 { left: 46%; width: 9px; height: 9px; animation-delay: 2s; animation-duration: 7s; }
+.gl-bub.b3 { left: 78%; width: 18px; height: 18px; animation-delay: 4s; animation-duration: 5s; }
+.gl-more {
+  position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 0; padding: 10px 0;
+  font-weight: 600; font-size: .85rem; color: rgb(var(--c)); transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.gl-s:hover .gl-more { transform: translateY(-12px); }
+.gl-s:hover .gl-lbl { opacity: 0; }
+.gl-s:hover .gl-ico { animation: gl-spin 1.2s linear infinite; background: rgb(var(--c)); color: #fff; }
+
+@keyframes gl-rise { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+@keyframes gl-ping { to { transform: scale(3.2); opacity: 0; } }
+@keyframes gl-spin { to { transform: rotate(360deg); } }
+@keyframes gl-scan { 0% { top: -46px; } 60%, 100% { top: 110%; } }
+@keyframes gl-draw { from { stroke-dashoffset: 24; } }
+@keyframes gl-fly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2); } }
+@keyframes gl-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-10deg); } 100% { transform: scale(1); } }
+@keyframes gl-ring { 0%, 60%, 100% { transform: rotate(0); } 64% { transform: rotate(-18deg); } 68% { transform: rotate(16deg); } 72% { transform: rotate(-14deg); } 76% { transform: rotate(12deg); } 80% { transform: rotate(-6deg); } 84% { transform: rotate(0); } }
+@keyframes gl-wave { 0%, 62% { transform: scale(.8); opacity: 0; } 66% { opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes gl-ringfill { to { stroke-dashoffset: 0; } }
+@keyframes gl-glow { 50% { filter: drop-shadow(0 0 5px rgb(var(--c))); } }
+@keyframes gl-stripe { to { background-position: 22px 0; } }
+@keyframes gl-bob { 50% { transform: translateY(-6px) rotate(6deg); } }
+@keyframes gl-breathe { 50% { transform: scale(1.15); color: rgb(var(--c)); } }
+@keyframes gl-rise-bub { to { transform: translateY(-190px) scale(1.4); opacity: 0; } }
+
+@media (max-width: 560px) {
+  .gl-grid { grid-template-columns: 1fr; }
+  .gl-head h2 { font-size: .72rem; }
+  .gl-live { display: none; }
+}

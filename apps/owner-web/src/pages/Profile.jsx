@@ -3,6 +3,7 @@ import { api, setSession } from '../api.js';
 import { useData } from '../data.jsx';
 import { avatarBg } from '../lib.js';
 import { MedalTones, VerifiedMedal } from '../medal.jsx';
+import AccountGlance from '../GlanceCards.jsx';
 import {
   STATE_NAMES, citiesForState, canonicalState, canonicalCity, stateOfCity,
 } from '../../../../packages/shared/src/india.js';
@@ -249,27 +250,13 @@ export default function Profile() {
           </form>
 
           {/* ---------------------------- account facts ------------------ */}
-          <p className="ey" style={{ marginTop: 32 }}>Account at a glance</p>
-          <div className="stat-grid">
-            <div className="stat-card">
-              <div className="stat-value" style={{ fontSize: 26 }}>{kycLabel}</div>
-              <div className="stat-label">KYC status</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value" style={{ fontSize: 26 }}>
-                {me.phone_verified_at ? <span style={{ color: 'var(--ok)' }}>Verified ✓</span> : <a href="/verify-otp" style={{ fontSize: 18, color: 'var(--acc)' }}>Verify now →</a>}
-              </div>
-              <div className="stat-label">Phone verification</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value" style={{ fontSize: 26 }}>{me.profile_completed ? 'Yes' : 'No'}</div>
-              <div className="stat-label">Profile completed</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value" style={{ fontSize: 26 }}>{activeSubs}</div>
-              <div className="stat-label">Active subscriptions</div>
-            </div>
-          </div>
+          <AccountGlance
+            kycLabel={kycLabel}
+            kycStatus={me.kyc_status}
+            phoneVerified={!!me.phone_verified_at}
+            profileCompleted={!!me.profile_completed}
+            activeSubs={activeSubs}
+          />
         </>
       )}
     </div>
