@@ -83,6 +83,26 @@ function Spark({ series }) {
   );
 }
 
+/** The card's stage: the owner's own cover photo when they uploaded one, and
+ *  the drawn car when they have not (the Toy Car art is still the fallback, so a
+ *  fleet with no photos never shows a hole). Photos are served from /uploads,
+ *  which can be missing after a redeploy, so a failed load falls back too. */
+function CarShot({ car }) {
+  const [broken, setBroken] = useState(false);
+  if (car.cover_photo && !broken) {
+    return (
+      <img
+        className="shot"
+        src={car.cover_photo}
+        alt={`${car.make} ${car.model}`}
+        loading="lazy"
+        onError={() => setBroken(true)}
+      />
+    );
+  }
+  return <CarArt category={car.category} color={carColor(car.id)} />;
+}
+
 function AreaChart({ series }) {
   const w = 600;
   const h = 180;
@@ -284,7 +304,7 @@ export default function Cars() {
                   <span className={`dot ${live ? '' : 'off'}`} />
                   {live ? 'Approved' : car.status === 'pending_review' ? 'In review' : car.status.replace('_', ' ')}
                 </div>
-                <CarArt category={car.category} color={carColor(car.id)} />
+                <CarShot car={car} />
               </div>
               <div className="bd">
                 <h3>{car.make} {car.model}</h3>

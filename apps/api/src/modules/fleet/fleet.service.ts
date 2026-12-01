@@ -96,7 +96,9 @@ export class FleetService {
     // nothing extra and saves the client N detail calls to read a price.
     let sql = `SELECT c.*,
       p.daily_rate_paise, p.weekly_rate_paise, p.monthly_rate_paise,
-      (SELECT COUNT(*) FROM car_photos ph WHERE ph.car_id = c.id AND ph.is_deleted = 0) AS photo_count
+      (SELECT COUNT(*) FROM car_photos ph WHERE ph.car_id = c.id AND ph.is_deleted = 0) AS photo_count,
+      (SELECT ph.file_url FROM car_photos ph WHERE ph.car_id = c.id AND ph.is_deleted = 0
+        ORDER BY ph.sort_order LIMIT 1) AS cover_photo
       FROM cars c LEFT JOIN car_pricing p ON p.car_id = c.id
       WHERE c.owner_id = ? AND c.is_deleted = 0`;
     const params: any[] = [ownerId];
