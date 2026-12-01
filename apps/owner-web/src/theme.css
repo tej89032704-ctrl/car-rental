@@ -312,3 +312,52 @@
 @media (prefers-reduced-motion:reduce){
   .oh *,.oh *::before,.oh *::after{animation:none!important;transition:none!important}
 }
+
+/* ---------------------------- profile page ------------------------------- */
+/* A canvas of its own for /profile: a mint-washed panel, headings in the
+   brand green, and fields tinted a shade greener than the panel so they read
+   as editable at a glance. Hover states change colour and lift by a pixel, so
+   nothing in the grid ever shifts.
+   The gender <select> lost its inline styling to this block; everything the
+   inline style did is repeated here so both controls look identical. */
+.oh .prof{position:relative;padding:30px;border-radius:22px;border:1px solid var(--line);
+  background:
+    radial-gradient(640px 260px at 100% 0,color-mix(in srgb,var(--acc) 13%,transparent),transparent 72%),
+    radial-gradient(520px 300px at 0 100%,color-mix(in srgb,#a8e6cf 20%,transparent),transparent 70%),
+    linear-gradient(165deg,color-mix(in srgb,var(--surf) 94%,transparent),color-mix(in srgb,var(--bg) 70%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 26px 50px -36px rgba(8,30,20,.65)}
+.oh .prof .hd h2{background:linear-gradient(115deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#a8e6cf));-webkit-background-clip:text;background-clip:text;color:transparent}
+.oh .prof .hd p{color:color-mix(in srgb,var(--mut) 85%,var(--ink));max-width:56ch}
+.oh .prof .ey{padding-left:12px;border-left:3px solid var(--acc);line-height:1.15;color:color-mix(in srgb,var(--acc) 78%,var(--ink))}
+.oh .prof .sc{border:1px solid color-mix(in srgb,var(--acc) 22%,var(--line));border-radius:20px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--surf) 90%,transparent),color-mix(in srgb,var(--acc) 9%,var(--surf)));
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.oh .prof .sc:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--acc) 48%,var(--line));box-shadow:0 24px 42px -28px rgba(8,30,20,.6)}
+.oh .prof .sc h3{background:linear-gradient(100deg,var(--ink),color-mix(in srgb,var(--acc) 55%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.oh .prof .fm{border:1px solid var(--line);border-radius:20px;
+  background:color-mix(in srgb,var(--surf) 96%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 36px -30px rgba(8,30,20,.7)}
+.oh .prof .fm label{font-weight:600;letter-spacing:.13em;color:color-mix(in srgb,var(--acc) 68%,var(--ink));transition:color .25s}
+.oh .prof .fm label:hover{color:var(--acc)}
+.oh .prof .fm select{display:block;width:100%;margin-top:8px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);outline:0;font:inherit;cursor:pointer}
+.oh .prof .fm input,.oh .prof .fm select{color:var(--ink);
+  background:color-mix(in srgb,var(--acc) 7%,var(--surf));
+  border-color:color-mix(in srgb,var(--acc) 22%,var(--line));
+  transition:border-color .25s,background .25s,box-shadow .25s,transform .25s}
+.oh .prof .fm input:hover,.oh .prof .fm select:hover{
+  background:color-mix(in srgb,var(--acc) 13%,var(--surf));
+  border-color:color-mix(in srgb,var(--acc) 62%,var(--line));
+  transform:translateY(-1px);box-shadow:0 10px 20px -16px rgba(0,250,154,.9)}
+.oh .prof .fm input:focus,.oh .prof .fm select:focus{
+  background:color-mix(in srgb,var(--acc) 10%,var(--surf));
+  border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.oh .prof .fm input::placeholder{color:color-mix(in srgb,var(--mut) 82%,transparent)}
+.oh .prof .fm input[readonly],.oh .prof .fm input[readonly]:hover{background:color-mix(in srgb,var(--line) 45%,var(--surf));color:var(--mut);border-color:var(--line);transform:none;box-shadow:none;cursor:not-allowed}
+.oh .prof .fm .b{margin-top:4px}
+.oh .prof .stat-card{border-color:color-mix(in srgb,var(--acc) 18%,var(--line));
+  background:linear-gradient(150deg,color-mix(in srgb,var(--surf) 94%,transparent),color-mix(in srgb,var(--acc) 6%,var(--surf)));
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.oh .prof .stat-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--acc) 50%,var(--line));box-shadow:0 24px 42px -28px rgba(8,30,20,.6)}
+.oh .prof .stat-value{transition:color .25s}
+.oh .prof .stat-card:hover .stat-value{color:var(--acc)}
+@media (max-width:900px){.oh .prof{padding:20px;border-radius:18px}}

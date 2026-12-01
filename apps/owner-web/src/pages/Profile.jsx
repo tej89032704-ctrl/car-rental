@@ -110,7 +110,7 @@ export default function Profile() {
   const activeSubs = (subs || []).filter((s) => s.status === 'active').length;
 
   return (
-    <>
+    <div className="prof">
       <div className="hd">
         <div>
           <h2>Profile</h2>
@@ -194,7 +194,6 @@ export default function Profile() {
               Gender
               <select
                 value={details.gender}
-                style={{ width: '100%', marginTop: 8, padding: '14px 16px', borderRadius: 14, border: '1px solid var(--line)', background: 'var(--bg)', outline: 0, color: 'var(--ink)', font: 'inherit' }}
                 onChange={(e) => setDetails({ ...details, gender: e.target.value })}
               >
                 <option value="">Not specified</option>
@@ -272,6 +271,6 @@ export default function Profile() {
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }
