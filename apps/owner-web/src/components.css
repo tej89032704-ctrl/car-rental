@@ -339,3 +339,9 @@
   .gl-head h2 { font-size: .72rem; }
   .gl-live { display: none; }
 }
+
+/* Documents on the car page: the upload control plus the uploaded file's
+   status, View and Delete, on one row that wraps on a narrow panel. */
+.oh .doc-row { align-items: center; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.oh .doc-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.oh .doc-file { max-width: 220px; font-size: 12px; }

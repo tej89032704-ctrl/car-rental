@@ -92,6 +92,16 @@ export class FleetController {
     return await this.fleet.addDocument(req.user.id, id, docType, file);
   }
 
+  @Roles('car_owner') @Get('cars/:id/documents')
+  async documentList(@Req() req: any, @Param('id') id: string) {
+    return await this.fleet.listDocuments(req.user.id, id);
+  }
+
+  @Roles('car_owner') @Delete('cars/:id/documents/:docType')
+  async documentRemove(@Req() req: any, @Param('id') id: string, @Param('docType') docType: string) {
+    return await this.fleet.removeDocument(req.user.id, id, docType);
+  }
+
   @Roles('car_owner') @HttpCode(200) @Post('cars/:id/submit')
   async submit(@Req() req: any, @Param('id') id: string) {
     return await this.fleet.submitForReview(req.user.id, id);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { RcVerifyBlock, verificationPillClass } from '../../../../packages/shared/src/RcVerify.jsx';
+import PrivateDocument from '../../../../packages/shared/src/PrivateDocument.jsx';
 import { Stars, RatingSummary } from '../../../../packages/shared/src/Reviews.jsx';
 
 /** The five document types the API accepts, in the order an owner meets them. */
@@ -21,6 +22,8 @@ export default function CarEditor() {
   const [pricing, setPricing] = useState({ daily_rate_paise: '', weekly_rate_paise: '', monthly_rate_paise: '', security_deposit_paise: '0' });
   const [blockDate, setBlockDate] = useState('');
   const [avail, setAvail] = useState([]);
+  // doc_type -> the document currently on file for this car.
+  const [docs, setDocs] = useState([]);
   const [verify, setVerify] = useState(null);
   const [verifyResult, setVerifyResult] = useState(null);
   const [verifying, setVerifying] = useState(false);
@@ -41,6 +44,9 @@ export default function CarEditor() {
       const to = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
       setAvail(await api(`/cars/${id}/availability?from=${from}&to=${to}`));
       setVerify(await api(`/cars/${id}/verification`).catch(() => null));
+      // A car with nothing uploaded answers with an empty list, so a failure to
+      // read can fall back to it without hiding the rest of the page.
+      setDocs(await api(`/cars/${id}/documents`).catch(() => []));
     } catch (e) {
       setErr(e.message);
     }
@@ -59,6 +65,13 @@ export default function CarEditor() {
   async function act(fn) {
     setErr(''); setMsg('');
     try { const r = await fn(); if (r?.message) setMsg(r.message); load(); } catch (e) { setErr(e.message); }
+  }
+
+  const docByType = Object.fromEntries((docs || []).map((d) => [d.doc_type, d]));
+
+  async function removeDoc(type) {
+    if (!window.confirm(`Remove the ${DOC_LABEL[type]} from this car?`)) return;
+    await act(() => api(`/cars/${id}/documents/${type}`, { method: 'DELETE' }));
   }
 
   async function runVerify() {
@@ -96,12 +109,29 @@ export default function CarEditor() {
 
       <div className="card">
         <h2>Documents</h2>
-        {['rc_book', 'insurance', 'puc', 'fitness', 'permit'].map((t) => (
-          <div key={t} className="info-row">
-            <span className="info-label">{DOC_LABEL[t]}</span>
-            <input type="file" onChange={(e) => e.target.files[0] && act(() => api(`/cars/${id}/documents`, { method: 'POST', form: (() => { const fd = new FormData(); fd.append('doc_type', t); fd.append('file', e.target.files[0]); return fd; })() }))} />
-          </div>
-        ))}
+        {['rc_book', 'insurance', 'puc', 'fitness', 'permit'].map((t) => {
+          const d = docByType[t];
+          return (
+            <div key={t} className="info-row doc-row">
+              <span className="info-label">{DOC_LABEL[t]}</span>
+              <div className="doc-actions">
+                {d ? (
+                  <>
+                    <span className={`pill ${d.status} h-fit`}>{d.status}</span>
+                    {/* Reads the file through the signed-in session: /uploads
+                        refuses an anonymous request, so a bare link would 404. */}
+                    <PrivateDocument url={d.file_url} label="View" />
+                    <button type="button" className="btn warn sm" onClick={() => removeDoc(t)}>Delete</button>
+                  </>
+                ) : (
+                  <span className="muted">Not uploaded</span>
+                )}
+                <input type="file" accept="image/*,application/pdf" className="doc-file"
+                  onChange={(e) => e.target.files[0] && act(() => api(`/cars/${id}/documents`, { method: 'POST', form: (() => { const fd = new FormData(); fd.append('doc_type', t); fd.append('file', e.target.files[0]); return fd; })() }))} />
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="card">

@@ -283,6 +283,35 @@ export class FleetService {
     return { message: `${doc_type_label(docType)} uploaded` };
   }
 
+  /** What this car currently carries, so the panel can offer View and Delete. */
+  async listDocuments(ownerId: string, carId: string) {
+    await this.getOwnedCar(carId, ownerId);
+    return await this.db().prepare(
+      `SELECT doc_type, file_url, status, updated_at FROM car_documents
+       WHERE car_id = ? AND is_deleted = 0 ORDER BY doc_type`,
+    ).all(carId);
+  }
+
+  /**
+   * Take a document off the car.
+   *
+   * A soft delete, like every other removal here: the row stops counting
+   * towards review, and /uploads/:key only serves document bytes whose row is
+   * still live, so the file stops being reachable by the owner as well.
+   */
+  async removeDocument(ownerId: string, carId: string, docType: string) {
+    await this.getOwnedCar(carId, ownerId);
+    if (!CAR_DOC_TYPES.includes(docType)) throw new BadRequestException(`doc_type must be one of ${CAR_DOC_TYPES.join(', ')}`);
+    const existing = await this.db().prepare(
+      `SELECT id FROM car_documents WHERE car_id = ? AND doc_type = ? AND is_deleted = 0`,
+    ).get(carId, docType) as any;
+    if (!existing) throw new NotFoundException(`${doc_type_label(docType)} is not uploaded`);
+    await this.db()
+      .prepare(`UPDATE car_documents SET is_deleted = 1, updated_at = ? WHERE id = ?`)
+      .run(nowUtc(), existing.id);
+    return { message: `${doc_type_label(docType)} removed` };
+  }
+
   async submitForReview(ownerId: string, carId: string) {
     const car = await this.getOwnedCar(carId, ownerId);
     if (car.status !== 'draft' && car.status !== 'rejected') {
