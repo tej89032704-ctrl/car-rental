@@ -177,7 +177,13 @@ export class FleetService {
     const photos = await this.db().prepare(`SELECT * FROM car_photos WHERE car_id = ? AND is_deleted = 0 ORDER BY sort_order`).all(carId);
     const pricing = await this.db().prepare(`SELECT * FROM car_pricing WHERE car_id = ?`).get(carId);
     const owner = await this.publicOwner(car.owner_id);
-    return { ...car, photos, pricing, owner };
+    // Where this particular car is rented from: its own city when the owner set
+    // one, otherwise the owner's — the rule search already applies.
+    const location = {
+      city: car.city || owner?.city || null,
+      state: car.state || owner?.state || null,
+    };
+    return { ...car, photos, pricing, owner, location };
   }
 
   async updateCar(ownerId: string, carId: string, dto: any) {
@@ -198,13 +204,17 @@ export class FleetService {
     }
 
     const before = { ...car };
-    const fields = ['make', 'model', 'year', 'plate_number', 'category', 'transmission', 'fuel_type', 'seats'];
+    const fields = ['make', 'model', 'year', 'plate_number', 'category', 'transmission', 'fuel_type', 'seats', 'city', 'state'];
     const sets: string[] = [];
     const params: any[] = [];
     for (const f of fields) {
       if (dto[f] !== undefined) {
         sets.push(`${f} = ?`);
-        params.push(f === 'plate_number' ? String(dto[f]).toUpperCase() : dto[f]);
+        if (f === 'plate_number') params.push(String(dto[f]).toUpperCase());
+        // Clearing a location stores NULL, not '', so search falls back to the
+        // owner's own city exactly as it did before cars had one.
+        else if (f === 'city' || f === 'state') params.push(String(dto[f] ?? '').trim() || null);
+        else params.push(dto[f]);
       }
     }
     if (dto.plate_number !== undefined) {
@@ -467,12 +477,13 @@ export class FleetService {
   }
 
   async searchAvailable(category?: string, city?: string) {
-    // A car is only ever rented in the city its owner keeps it in (the fleet
-    // table has no location of its own), so the pick-up city narrows the list
-    // to that owner's city. `owner_city` comes back with each row so a caller
-    // can say where the car is without a second lookup.
+    // The pick-up city narrows the list to where the car is actually rented
+    // from: the car's own city when the owner set one, otherwise the owner's
+    // (which is what every listing used before cars could carry a location).
+    // `owner_city` comes back with each row so a caller can say where the car is
+    // without a second lookup.
     let sql = `SELECT c.id, c.make, c.model, c.year, c.category, c.transmission, c.fuel_type, c.seats, c.plate_number,
-      c.verification_status, c.verified_at, u.city AS owner_city,
+      c.verification_status, c.verified_at, COALESCE(NULLIF(c.city, ''), u.city) AS owner_city,
       p.daily_rate_paise, p.security_deposit_paise,
       (SELECT file_url FROM car_photos ph WHERE ph.car_id = c.id AND ph.is_deleted = 0 ORDER BY sort_order LIMIT 1) AS cover_photo
       FROM cars c LEFT JOIN car_pricing p ON p.car_id = c.id
@@ -480,7 +491,10 @@ export class FleetService {
       WHERE c.status = 'active' AND c.is_deleted = 0`;
     const params: any[] = [];
     if (category) { sql += ` AND c.category = ?`; params.push(category); }
-    if (city && city.trim()) { sql += ` AND lower(u.city) = lower(?)`; params.push(city.trim()); }
+    if (city && city.trim()) {
+      sql += ` AND lower(COALESCE(NULLIF(c.city, ''), u.city)) = lower(?)`;
+      params.push(city.trim());
+    }
     sql += ` ORDER BY c.created_at DESC`;
     const rows = await this.db().prepare(sql).all(...params) as any[];
     // Ratings live in the booking DB, keyed by car id — attach per-car aggregates

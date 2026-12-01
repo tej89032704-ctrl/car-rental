@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import SuggestInput from '../../../../packages/shared/src/SuggestInput.jsx';
+import {
+  STATE_NAMES, citiesForState, canonicalCity, canonicalState, stateOfCity,
+} from '../../../../packages/shared/src/india.js';
 import { RcVerifyBlock, verificationPillClass } from '../../../../packages/shared/src/RcVerify.jsx';
 import PrivateDocument from '../../../../packages/shared/src/PrivateDocument.jsx';
 import Photo from '../Photo.jsx';
@@ -21,6 +25,8 @@ export default function CarEditor() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [pricing, setPricing] = useState({ daily_rate_paise: '', weekly_rate_paise: '', monthly_rate_paise: '', security_deposit_paise: '0' });
+  // This car's own pick-up city, as opposed to the city on the owner's profile.
+  const [place, setPlace] = useState({ city: '', state: '' });
   const [blockDate, setBlockDate] = useState('');
   const [avail, setAvail] = useState([]);
   // doc_type -> the document currently on file for this car.
@@ -35,6 +41,7 @@ export default function CarEditor() {
     try {
       const c = await api(`/cars/${id}`);
       setCar(c);
+      setPlace({ city: c.city || '', state: c.state || '' });
       if (c.pricing) setPricing({
         daily_rate_paise: c.pricing.daily_rate_paise / 100,
         weekly_rate_paise: c.pricing.weekly_rate_paise ? c.pricing.weekly_rate_paise / 100 : '',
@@ -75,6 +82,21 @@ export default function CarEditor() {
     await act(() => api(`/cars/${id}/documents/${type}`, { method: 'DELETE' }));
   }
 
+  // Save only this car's location: the same suggestion lists the profile uses,
+  // and an arbitrary town is still accepted, because not every town is bundled.
+  async function saveLocation() {
+    const city = canonicalCity(place.city, place.state);
+    const state = place.state.trim() ? canonicalState(place.state) : stateOfCity(city);
+    await act(async () => {
+      await api(`/cars/${id}`, { method: 'PATCH', body: { city: city || '', state: state || '' } });
+      return {
+        message: city
+          ? `This car is rented from ${city}${state ? `, ${state}` : ''}`
+          : 'Location cleared — this car follows the city on your profile',
+      };
+    });
+  }
+
   async function runVerify() {
     setErr(''); setMsg('');
     setVerifying(true);
@@ -87,6 +109,10 @@ export default function CarEditor() {
   }
 
   if (!car) return err ? <div className="alert err">{err}</div> : <p className="muted">Loading…</p>;
+
+  const stateOptions = STATE_NAMES.map((value) => ({ value }));
+  const cityOptions = citiesForState(place.state).map((value) => ({ value }));
+  const rentedFrom = car.city || '';
 
   return (
     <div className="wrap">
@@ -133,6 +159,34 @@ export default function CarEditor() {
             </div>
           );
         })}
+      </div>
+
+      <div className="card">
+        <h2>Location</h2>
+        <p className="muted">
+          Where this car is rented from. Renters browsing that city find it there. Leave it
+          empty and the car follows the city on your profile
+          {car.owner?.city ? <> (<b>{car.owner.city}</b>)</> : null}.
+        </p>
+        <div className="row">
+          <div className="form-group">
+            <label className="f" htmlFor="car-state">State</label>
+            <SuggestInput id="car-state" inputClassName="f" value={place.state} ariaLabel="State this car is rented from"
+              onChange={(state) => setPlace({ ...place, state })} options={stateOptions} placeholder="Karnataka" />
+          </div>
+          <div className="form-group">
+            <label className="f" htmlFor="car-city">City</label>
+            <SuggestInput id="car-city" inputClassName="f" value={place.city} ariaLabel="City this car is rented from"
+              onChange={(city) => setPlace({ ...place, city })} options={cityOptions} placeholder="Bengaluru" />
+          </div>
+        </div>
+        <p className="muted" style={{ marginTop: 10 }}>
+          {rentedFrom
+            ? <>Listed in <b>{rentedFrom}</b>. Renters searching other cities will not see this car.</>
+            : 'No city set for this car yet, so it is listed wherever your profile says you are.'}
+        </p>
+        <br />
+        <button className="btn sm" onClick={saveLocation}>Save location</button>
       </div>
 
       <div className="card">
