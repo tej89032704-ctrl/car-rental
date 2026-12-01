@@ -639,7 +639,10 @@ function Palette({ close, go, open }) {
     else if (e.key === 'Enter') {
       e.preventDefault();
       const item = items[idx];
-      if (item) { item.run(); close(); }
+      // Close before running: `Add a car` and `Withdraw balance` raise another
+      // overlay, so closing after them wiped the sheet they had just opened in
+      // the same render batch and the action looked like it did nothing.
+      if (item) { close(); item.run(); }
     }
   }
 
@@ -664,7 +667,7 @@ function Palette({ close, go, open }) {
             key={`${it.title}-${i}`}
             className={`pi ${i === idx ? 'on' : ''}`}
             onMouseEnter={() => setIdx(i)}
-            onClick={() => { it.run(); close(); }}
+            onClick={() => { close(); it.run(); }}
           >
             <span>{it.title}</span>
             <small>{it.hint}</small>
