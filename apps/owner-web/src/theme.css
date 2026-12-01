@@ -45,7 +45,9 @@
 .oh .ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;position:relative;overflow:hidden;transition:all .3s;flex:none}
 .oh .ib:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}.oh .ib:active{transform:scale(.88)}
 .oh .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.oh .ib b{position:absolute;right:7px;top:7px;min-width:16px;height:16px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:10px;display:grid;place-items:center}
-.oh .pg{padding:36px 40px 80px;max-width:1240px;animation:pin .6s cubic-bezier(.2,.8,.2,1)}@keyframes pin{from{opacity:0;transform:translateY(18px)}}
+/* No width cap: the panels are grids of cards that stretch, so a 1240px column
+   left a dead strip on the right of every page on a wide screen. */
+.oh .pg{padding:36px 40px 80px;animation:pin .6s cubic-bezier(.2,.8,.2,1)}@keyframes pin{from{opacity:0;transform:translateY(18px)}}
 .oh .hd{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
 .oh .hd h2{font:300 clamp(32px,4vw,52px)/1 Fraunces;letter-spacing:-.03em}.oh .hd h2 em{color:var(--acc);font-style:italic}.oh .hd p{color:var(--mut);margin-top:8px}
 .oh .ey{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
@@ -215,7 +217,7 @@
 /* CarEditor and the remaining older views still use the original owner class
    names. Restyling them here keeps every signed-in screen on the same mint
    canvas instead of leaving CarEditor stranded on the PIT LANE layer. */
-.oh .wrap{max-width:1240px;padding:36px 40px 80px;animation:pin .6s cubic-bezier(.2,.8,.2,1)}
+.oh .wrap{padding:36px 40px 80px;animation:pin .6s cubic-bezier(.2,.8,.2,1)}
 .oh .card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 30px -20px rgba(8,30,20,.4)}
 .oh .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:600;background:linear-gradient(180deg,#38ffb8,#00e28a);color:#032016;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -10px rgba(0,250,154,.7);transition:transform .15s,box-shadow .3s;border:0}
 .oh .btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 24px -10px rgba(0,250,154,.85);transform:translateY(-1px)}
