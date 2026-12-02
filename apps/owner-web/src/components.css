@@ -366,3 +366,26 @@
 .oh .spinner.sm { width: 15px; height: 15px; border-width: 2px; }
 .oh .doc-ok { font-size: 13px; font-weight: 600; color: var(--ok); }
 .oh .why-disabled { align-self: center; font-size: 13px; }
+
+/* Photo navigation on the fleet card: arrows appear when the card is hovered
+   (and always on touch, where there is no hover), with the "3/5" counter
+   always visible so a partially scrolled strip still reads correctly. */
+.oh .stage .shot-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0 0 2px;
+  border-radius: 50%; border: 1px solid var(--line); cursor: pointer;
+  background: color-mix(in srgb, var(--surf) 88%, transparent); color: var(--ink);
+  font-size: 19px; line-height: 1; opacity: 0;
+  transition: opacity .2s ease, transform .2s ease;
+  backdrop-filter: blur(6px);
+}
+.oh .stage .shot-arrow.prev { left: 8px; }
+.oh .stage .shot-arrow.next { right: 8px; }
+.oh .c:hover .stage .shot-arrow, .oh .stage .shot-arrow:focus-visible { opacity: 1; }
+.oh .stage .shot-arrow:disabled { opacity: 0 !important; pointer-events: none; }
+.oh .stage .shot-count {
+  position: absolute; right: 8px; bottom: 8px; padding: 2px 9px; border-radius: 99px;
+  background: rgba(6, 18, 13, .62); color: #fff; font-size: 12px; letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: none) { .oh .stage .shot-arrow { opacity: 1; } }

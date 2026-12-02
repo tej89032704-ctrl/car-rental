@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, sessionUser } from '../api.js';
 import { useCarStats, useData } from '../data.jsx';
 import { carColor, greet, inr, inrP, pad2, shortDate, todayISO } from '../lib.js';
@@ -94,28 +94,61 @@ function ShotPhoto({ url, alt }) {
 /** The fleet card's picture: every photo the owner uploaded, or the drawn car. */
 function CarShot({ car }) {
   const photo = useUploadUrl(car.cover_photo);
+  const strip = useRef(null);
+  const [at, setAt] = useState(0);
   const urls = (() => {
     try {
       const raw = car.photo_urls;
       return Array.isArray(raw) ? raw : raw ? JSON.parse(raw) : [];
     } catch { return []; }
   })();
+  const count = urls.length;
 
-  if (urls.length > 1) {
+  // Arrows move exactly one photo; the counter follows a swipe as well, so it
+  // always says which photo of how many is on screen.
+  const go = (step) => {
+    const el = strip.current;
+    if (!el) return;
+    el.scrollBy({ left: step * el.clientWidth, behavior: 'smooth' });
+  };
+  const track = () => {
+    const el = strip.current;
+    if (!el || !el.clientWidth) return;
+    setAt(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))));
+  };
+
+  if (count > 1) {
     return (
       <>
         {/* Under the strip, so photos whose bytes are gone leave a car, not a hole. */}
         <CarArt category={car.category} color={carColor(car.id)} />
         <div
           className="shot-strip"
+          ref={strip}
           role="group"
           aria-label={`${car.make} ${car.model} photos`}
+          onScroll={track}
           onClick={(e) => e.stopPropagation()}
         >
           {urls.map((url, i) => (
             <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} />
           ))}
         </div>
+        <button
+          type="button"
+          className="shot-arrow prev"
+          aria-label="Previous photo"
+          disabled={at === 0}
+          onClick={(e) => { e.stopPropagation(); go(-1); }}
+        >‹</button>
+        <button
+          type="button"
+          className="shot-arrow next"
+          aria-label="Next photo"
+          disabled={at >= count - 1}
+          onClick={(e) => { e.stopPropagation(); go(1); }}
+        >›</button>
+        <span className="shot-count" aria-live="polite">{at + 1}/{count}</span>
       </>
     );
   }
