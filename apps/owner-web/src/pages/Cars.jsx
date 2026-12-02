@@ -103,16 +103,20 @@ function CarShot({ car }) {
 
   if (urls.length > 1) {
     return (
-      <div
-        className="shot-strip"
-        role="group"
-        aria-label={`${car.make} ${car.model} photos`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {urls.map((url, i) => (
-          <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} />
-        ))}
-      </div>
+      <>
+        {/* Under the strip, so photos whose bytes are gone leave a car, not a hole. */}
+        <CarArt category={car.category} color={carColor(car.id)} />
+        <div
+          className="shot-strip"
+          role="group"
+          aria-label={`${car.make} ${car.model} photos`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {urls.map((url, i) => (
+            <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} />
+          ))}
+        </div>
+      </>
     );
   }
   if (photo) {
