@@ -42,6 +42,9 @@ export default function Earnings() {
   const me = sessionUser();
   const wallet = earnings?.wallet;
   const tx = earnings?.transactions || [];
+  // The ledger returns both sides of every payment. Only rows where the owner
+  // is the payee are money earned; a plan purchase has the owner as payer and
+  // belongs to Membership, not to these totals.
   const payouts = earnings?.payouts || [];
 
   useEffect(() => {
@@ -52,12 +55,17 @@ export default function Earnings() {
   const available = Number(wallet?.available_balance_paise) || 0;
   const pending = Number(wallet?.pending_balance_paise) || 0;
 
+  const income = useMemo(
+    () => tx.filter((t) => t.payee_id === me?.id),
+    [tx, me?.id],
+  );
+
   const { thisMonth, lifetime, months } = useMemo(() => {
     const now = new Date();
     const key = monthKey(now);
     let month = 0;
     let life = 0;
-    for (const t of tx) {
+    for (const t of income) {
       const n = Number(t.amount_paise) || 0;
       life += n;
       if (String(t.created_at || '').startsWith(key)) month += n;
@@ -68,13 +76,13 @@ export default function Earnings() {
       d.setDate(1);
       d.setMonth(d.getMonth() - i);
       const k = monthKey(d);
-      const sum = tx
+      const sum = income
         .filter((t) => String(t.created_at || '').startsWith(k))
         .reduce((s, t) => s + (Number(t.amount_paise) || 0), 0);
       six.push({ label: d.toLocaleDateString('en', { month: 'short' }), v: sum });
     }
     return { thisMonth: month, lifetime: life, months: six };
-  }, [tx]);
+  }, [income]);
 
   const peak = Math.max(...months.map((m) => m.v), 1);
 
@@ -155,16 +163,15 @@ export default function Earnings() {
       <div className="c pn" style={{ marginTop: 20 }}>
         <div className="ph">
           <b>Recent activity</b>
-          <span className="dl">{tx.length} entries</span>
+          <span className="dl">{income.length} entries</span>
         </div>
-        {tx.length === 0 && <p className="mt">Nothing has moved through the wallet yet.</p>}
-        {tx.map((t) => (
+        {income.length === 0 && <p className="mt">Nothing has moved through the wallet yet.</p>}
+        {income.map((t) => (
           <div className="ln" key={t.id}>
             <span>
               <b>{t.note || t.type}</b>
               <small className="mt" style={{ display: 'block' }}>
                 {relTime(t.created_at)} · {t.method || t.status}
-                {t.payer_id === me?.id ? ' · outbound' : ''}
               </small>
             </span>
             <b>{inrP(t.amount_paise)}</b>
