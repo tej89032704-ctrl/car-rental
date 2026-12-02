@@ -85,8 +85,9 @@ function Spark({ series }) {
 }
 
 /** One photo of the strip; a blob that failed to load simply renders nothing. */
-function ShotPhoto({ url, alt }) {
+function ShotPhoto({ url, alt, onReady }) {
   const src = useUploadUrl(url);
+  useEffect(() => { if (src) onReady(url); }, [src]);
   if (!src) return null;
   return <img src={src} alt={alt} loading="lazy" />;
 }
@@ -96,13 +97,17 @@ function CarShot({ car }) {
   const photo = useUploadUrl(car.cover_photo);
   const strip = useRef(null);
   const [at, setAt] = useState(0);
+  // Only photos that actually loaded count: the strip is empty for a car whose
+  // older uploads no longer exist, and "1/3" over a blank stage would lie.
+  const [shown, setShown] = useState([]);
   const urls = (() => {
     try {
       const raw = car.photo_urls;
       return Array.isArray(raw) ? raw : raw ? JSON.parse(raw) : [];
     } catch { return []; }
   })();
-  const count = urls.length;
+  const count = shown.length;
+  const markShown = (url) => setShown((s) => (s.includes(url) ? s : [...s, url]));
 
   // Arrows move exactly one photo; the counter follows a swipe as well, so it
   // always says which photo of how many is on screen.
@@ -117,7 +122,7 @@ function CarShot({ car }) {
     setAt(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))));
   };
 
-  if (count > 1) {
+  if (urls.length > 1) {
     return (
       <>
         {/* Under the strip, so photos whose bytes are gone leave a car, not a hole. */}
@@ -131,9 +136,10 @@ function CarShot({ car }) {
           onClick={(e) => e.stopPropagation()}
         >
           {urls.map((url, i) => (
-            <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} />
+            <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} onReady={markShown} />
           ))}
         </div>
+        {count > 1 && <>
         <button
           type="button"
           className="shot-arrow prev"
@@ -148,7 +154,8 @@ function CarShot({ car }) {
           disabled={at >= count - 1}
           onClick={(e) => { e.stopPropagation(); go(1); }}
         >›</button>
-        <span className="shot-count" aria-live="polite">{at + 1}/{count}</span>
+        <span className="shot-count" aria-live="polite">{Math.min(at + 1, count)}/{count}</span>
+        </>}
       </>
     );
   }
