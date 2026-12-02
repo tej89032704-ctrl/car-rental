@@ -106,6 +106,9 @@
   gap:20px;flex-wrap:wrap;
 }
 .ce .hd h1{font-size:clamp(36px,5vw,56px);line-height:1.02}
+/* The verified medal rides beside the page title, on the same line. */
+.ce .hd .hd-name{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ce .hd .hd-name h1{margin:0}
 .ce .hd p{color:var(--mu);margin:10px 0 0;max-width:46ch}
 .ce .hd .ey{
   font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;

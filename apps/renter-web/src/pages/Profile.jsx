@@ -10,6 +10,7 @@ import LocationPicker from '../../../../packages/shared/src/LocationPicker.jsx';
 import { applyTheme, isDark, toast } from '../components/ui.js';
 import DatePicker from '../components/DatePicker.jsx';
 import OptionPicker from '../components/OptionPicker.jsx';
+import { VerifiedMedal } from '../../../../packages/shared/src/medal.jsx';
 
 // Symbols ride alongside the names so the field reads at a glance; the `value`
 // stays the API's enum, which is all that is ever sent.
@@ -261,7 +262,13 @@ export default function Profile() {
       <div className="hd">
         <div>
           {role && <span className={`ey role-tag ${role.tone}`}>{role.label} account</span>}
-          <h1>Profile</h1>
+          <div className="hd-name">
+            <h1>Profile</h1>
+            {/* Approved KYC wears the same medal the owner panel shows. */}
+            {user?.kyc_status === 'approved' && (
+              <VerifiedMedal label="Verified" title="KYC verified — drag to rotate" />
+            )}
+          </div>
           <p>Up-to-date details mean faster bookings.</p>
         </div>
       </div>

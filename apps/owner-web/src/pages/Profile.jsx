@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, setSession } from '../api.js';
 import { useData } from '../data.jsx';
 import { avatarBg } from '../lib.js';
-import { MedalTones, VerifiedMedal } from '../medal.jsx';
+import { MedalTones, VerifiedMedal } from '../../../../packages/shared/src/medal.jsx';
 import AccountGlance from '../GlanceCards.jsx';
 import {
   STATE_NAMES, citiesForState, canonicalState, canonicalCity, stateOfCity,

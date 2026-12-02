@@ -3,7 +3,7 @@ import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'reac
 import { api, clearSession, sessionUser } from './api.js';
 import { DataProvider, useData, useUnread } from './data.jsx';
 import { CarBuildLoader, Icon, OverlayHost, ToastHost, useToast, useTopProgress } from './ui.jsx';
-import { VerifiedMedal } from './medal.jsx';
+import { VerifiedMedal } from '../../../packages/shared/src/medal.jsx';
 import { OverlayRenderer } from './overlays.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
