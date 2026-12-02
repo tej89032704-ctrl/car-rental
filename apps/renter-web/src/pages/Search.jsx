@@ -95,6 +95,7 @@ export default function Search() {
     return () => clearTimeout(timer);
   }, []);
 
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = cars.filter((c) => {
@@ -111,6 +112,39 @@ export default function Search() {
     if (sort === 'rt') list.sort((a, b) => (b.avg_rating || 0) - (a.avg_rating || 0));
     return list;
   }, [cars, category, flags, query, saved, sort]);
+
+  /* The cars move with the page, the way the sign-in road's do: each card's
+     car leans and slides a little as it crosses the viewport and its wheels
+     turn by the same amount, and the hero's wheels roll with the scroll. The
+     values go in CSS variables so the card's hover lift still composes with
+     them instead of being overwritten. */
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let queued = false;
+    const frame = () => {
+      queued = false;
+      const vh = window.innerHeight || 1;
+      const stage = document.querySelector('.ce .stage');
+      if (stage) stage.style.setProperty('--whl', `${(window.scrollY * 0.45).toFixed(1)}deg`);
+      document.querySelectorAll('.ce .grid .card').forEach((card, i) => {
+        const r = card.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) return;
+        const p = ((r.top + r.height / 2) / vh - 0.5) * 2;
+        const dir = i % 2 ? -1 : 1;
+        card.style.setProperty('--px', `${(p * 12 * dir).toFixed(1)}px`);
+        card.style.setProperty('--sk', `${(p * -1.2 * dir).toFixed(2)}deg`);
+        card.style.setProperty('--whl', `${(p * -70 * dir).toFixed(1)}deg`);
+      });
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    ask();
+    return () => {
+      window.removeEventListener('scroll', ask);
+      window.removeEventListener('resize', ask);
+    };
+  }, [visible.length, loading]);
 
   function clearFilters() {
     setCategory('All');

@@ -167,12 +167,14 @@
   animation:drive 1.3s cubic-bezier(.2,.8,.2,1) backwards,float 6s ease-in-out 1.3s infinite;
 }
 .ce .stage .wh{animation:spin 1.4s linear infinite}
-/* The photo cars spin their wheels the way the sign-in road does: always in
-   the hero, and on a card only while it is hovered, so a grid of parked cars
-   does not twitch. */
+/* Photo cars roll with the page instead of idling: the sign-in road spins its
+   wheels because the car is driving, but a parked hero and a grid of cards
+   turning at a fixed rate read as a twitch. Each car's rotation (and the small
+   lean on a card) comes from its position in the viewport, set by the page's
+   scroll listener. */
 .ce .car-whl{transform-box:fill-box;transform-origin:center}
-.ce .stage .car-whl{animation:spin 1.4s linear infinite}
-.ce .card:hover .car-whl{animation:spin 1.4s linear infinite}
+.ce .stage .car-whl,
+.ce .pic .car-whl{transform:rotate(var(--whl,0deg))}
 
 .ce .stage .rd{
   position:absolute;left:2%;right:2%;bottom:14%;height:3px;z-index:0;
@@ -315,8 +317,12 @@
 }
 /* A fleet car that matches one of the sign-in cars: same cut-out photo the
    road uses instead of the drawn body. */
-.ce .pic svg{width:86%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.25));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.ce .card:hover .pic svg{transform:translateX(16px) scale(1.07)}
+.ce .pic svg{
+  width:86%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.25));
+  transform:translate3d(var(--px,0px),0,0) skewX(var(--sk,0deg));
+  transition:transform .18s ease-out;
+}
+.ce .card:hover .pic svg{transform:translate3d(calc(var(--px,0px) + 16px),0,0) skewX(var(--sk,0deg)) scale(1.07)}
 /* A car with a real cover photo: the image fills the band, and the make label
    switches to white with a soft shadow so it survives a bright photo. */
 .ce .pic.shot{height:212px;display:block;overflow:hidden;background:#0b0e13}
