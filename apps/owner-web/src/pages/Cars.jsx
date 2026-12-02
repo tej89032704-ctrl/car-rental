@@ -93,9 +93,11 @@ function ShotPhoto({ url, alt, onReady }) {
 }
 
 /** The fleet card's picture: every photo the owner uploaded, or the drawn car. */
-function CarShot({ car }) {
+function CarShot({ car, onOpen }) {
   const photo = useUploadUrl(car.cover_photo);
   const strip = useRef(null);
+  const dragStart = useRef(null);
+  const dragged = useRef(false);
   const [at, setAt] = useState(0);
   // Only photos that actually loaded count: the strip is empty for a car whose
   // older uploads no longer exist, and "1/3" over a blank stage would lie.
@@ -137,7 +139,19 @@ function CarShot({ car }) {
           role="group"
           aria-label={`${car.make} ${car.model} photos`}
           onScroll={track}
-          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => { dragStart.current = e.clientX; dragged.current = false; }}
+          onMouseMove={(e) => {
+            if (dragStart.current !== null && Math.abs(e.clientX - dragStart.current) > 5) {
+              dragged.current = true;
+            }
+          }}
+          onMouseUp={() => { dragStart.current = null; }}
+          onMouseLeave={() => { dragStart.current = null; }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (dragged.current) { dragged.current = false; return; }
+            onOpen?.();
+          }}
         >
           {urls.map((url, i) => (
             <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} onReady={markShown} />
@@ -370,7 +384,7 @@ export default function Cars() {
                   <span className={`dot ${live ? '' : 'off'}`} />
                   {live ? 'Approved' : car.status === 'pending_review' ? 'In review' : car.status.replace('_', ' ')}
                 </div>
-                <CarShot car={car} />
+                <CarShot car={car} onOpen={() => open('car', car.id)} />
               </div>
               <div className="bd">
                 <h3>{car.make} {car.model}</h3>
