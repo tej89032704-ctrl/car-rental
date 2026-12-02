@@ -167,6 +167,13 @@
   animation:drive 1.3s cubic-bezier(.2,.8,.2,1) backwards,float 6s ease-in-out 1.3s infinite;
 }
 .ce .stage .wh{animation:spin 1.4s linear infinite}
+/* The photo cars spin their wheels the way the sign-in road does: always in
+   the hero, and on a card only while it is hovered, so a grid of parked cars
+   does not twitch. */
+.ce .car-whl{transform-box:fill-box;transform-origin:center}
+.ce .stage .car-whl{animation:spin 1.4s linear infinite}
+.ce .card:hover .car-whl{animation:spin 1.4s linear infinite}
+
 .ce .stage .rd{
   position:absolute;left:2%;right:2%;bottom:14%;height:3px;z-index:0;
   background:repeating-linear-gradient(90deg,var(--gd) 0 28px,transparent 28px 60px);
