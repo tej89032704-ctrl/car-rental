@@ -8,7 +8,7 @@ import SuggestInput from '../../../../packages/shared/src/SuggestInput.jsx';
 import PinPlaces, { reverseAddress, usePinPlaces } from '../../../../packages/shared/src/PinPlaces.jsx';
 import LocationPicker from '../../../../packages/shared/src/LocationPicker.jsx';
 import { applyTheme, isDark, toast } from '../components/ui.js';
-import DatePicker from '../components/DatePicker.jsx';
+import DatePicker from '../../../../packages/shared/src/DatePicker.jsx';
 import OptionPicker from '../components/OptionPicker.jsx';
 import { VerifiedMedal } from '../../../../packages/shared/src/medal.jsx';
 

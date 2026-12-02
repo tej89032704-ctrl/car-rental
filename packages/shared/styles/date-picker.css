@@ -1,0 +1,54 @@
+/* ── Date picker (shared base) ─────────────────────────────────────────
+   DatePicker.jsx renders a button trigger plus a portalled popover. The
+   renter portal restyles these classes under `.ce` in car-ent.css; these
+   rules are the fallback every other portal gets (and the body portal),
+   built on the shared tokens so the calendar follows the active theme. */
+.dp-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 600;
+  color: var(--ink, #101720); cursor: pointer; text-align: left; border-radius: 6px; }
+.dp-btn .ph { color: var(--mut, #6b7280); font-weight: 500; }
+.dp-btn svg { flex: none; opacity: .5; transition: opacity .2s, color .2s; }
+.dp-btn:hover svg { opacity: .9; }
+.dp-btn[aria-expanded="true"] svg { opacity: 1; color: var(--acc, #ffb400); }
+.dp-btn:focus-visible { outline: 2px solid var(--acc, #ffb400); outline-offset: 4px; }
+
+.dp-pop { position: fixed; z-index: 90; width: 316px; max-width: calc(100vw - 20px);
+  padding: 14px 14px 8px; border-radius: 18px; border: 1px solid var(--line, #d6d9df);
+  background: var(--card, #fff); color: var(--ink, #101720);
+  box-shadow: 0 26px 60px -24px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .08);
+  animation: dpin .16s ease-out; }
+@keyframes dpin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.dp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.dp-nav { width: 28px; height: 28px; flex: none; border-radius: 9px; border: 1px solid var(--line, #d6d9df);
+  background: none; color: inherit; cursor: pointer; display: grid; place-items: center;
+  font-size: 15px; line-height: 1; padding: 0 0 2px; }
+.dp-nav:hover { border-color: var(--acc, #ffb400); color: var(--acc, #ffb400); }
+.dp-nav:focus-visible { outline: 2px solid var(--acc, #ffb400); outline-offset: 2px; }
+
+.dp-sel { flex: 1; display: flex; align-items: center; gap: 2px; min-width: 0; }
+.dp-sel select { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700;
+  color: inherit; cursor: pointer; padding: 3px 2px; max-width: 100%; border-radius: 6px; }
+.dp-sel select:last-child { margin-left: auto; }
+.dp-sel select:focus-visible { outline: 2px solid var(--acc, #ffb400); outline-offset: 2px; }
+
+.dp-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 2px 0 4px; }
+.dp-week span { text-align: center; font-size: 10px; font-weight: 700; letter-spacing: .06em;
+  color: var(--mut, #6b7280); text-transform: uppercase; }
+
+.dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dp-d { aspect-ratio: 1; border: 0; border-radius: 10px; background: none; color: inherit;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: grid; place-items: center; }
+.dp-d:hover { background: color-mix(in srgb, var(--acc, #ffb400) 16%, transparent); }
+.dp-d.today { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc, #ffb400) 65%, transparent); }
+.dp-d.on { background: var(--acc, #ffb400); color: #1a1204; }
+.dp-d:disabled { opacity: .35; cursor: not-allowed; background: none; box-shadow: none; }
+.dp-d:focus-visible { outline: 2px solid var(--acc, #ffb400); outline-offset: -2px; }
+
+.dp-foot { display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line, #d6d9df); }
+.dp-foot button { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700;
+  color: var(--mut, #6b7280); cursor: pointer; padding: 5px 4px; border-radius: 6px; }
+.dp-foot button:hover { color: inherit; }
+.dp-foot button:disabled { opacity: .4; cursor: not-allowed; }
+.dp-foot button:focus-visible { outline: 2px solid var(--acc, #ffb400); outline-offset: 2px; }

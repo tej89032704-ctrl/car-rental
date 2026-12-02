@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, setSession } from './api.js';
+import DatePicker from './DatePicker.jsx';
 import LocationPicker from './LocationPicker.jsx';
 import SuggestInput from './SuggestInput.jsx';
 import PinPlaces, { reverseAddress, usePinPlaces } from './PinPlaces.jsx';
@@ -179,6 +180,11 @@ export default function ProfileDetails({ next = '/kyc', heading = 'A few more de
   async function submit(e) {
     e.preventDefault();
     setErr('');
+    // The calendar is a button, not an input, so it cannot rely on `required`.
+    if (!f.date_of_birth) {
+      setErr('Choose your date of birth to continue.');
+      return;
+    }
     setBusy(true);
     try {
       const body = Object.fromEntries(
@@ -226,9 +232,17 @@ export default function ProfileDetails({ next = '/kyc', heading = 'A few more de
         <form onSubmit={submit}>
           <div className="field">
             <label className="f" htmlFor="pd-dob">Date of birth</label>
-            <input id="pd-dob" className="f" type="date" required
-              min={bounds.min} max={bounds.max}
-              value={f.date_of_birth} onChange={set('date_of_birth')} />
+            {/* The portal's own calendar: the OS date input takes one digit per
+                segment and hands the app's floating keyboard the wrong layout. */}
+            <DatePicker
+              id="pd-dob"
+              value={f.date_of_birth}
+              onChange={(v) => setF((prev) => ({ ...prev, date_of_birth: v }))}
+              min={bounds.min}
+              max={bounds.max}
+              placeholder="Select date"
+              ariaLabel="Date of birth"
+            />
             <small className="form-hint">You must be at least 16 to rent.</small>
           </div>
 

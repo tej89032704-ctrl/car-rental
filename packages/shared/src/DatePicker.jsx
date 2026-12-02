@@ -9,11 +9,11 @@ import { createPortal } from 'react-dom';
  * headings and amber accent. It also cannot jump decades, which is the one
  * thing a birthday field needs.
  *
- * The popover is portalled to the `.ce` root rather than rendered in place:
- * the form sits inside `.panel`, which is `overflow:hidden` and carries a
+ * The popover is portalled to the themed root rather than rendered in place:
+ * forms sit inside panels that are `overflow:hidden` and carry a
  * `backdrop-filter` — together they clip a child popover and re-base any
- * `position:fixed` inside it. Portalling to `.ce` keeps the theme's custom
- * properties (they are declared on `.ce`, not `:root`) while escaping the clip.
+ * `position:fixed` inside it. Portalling to that root keeps the theme's custom
+ * properties while escaping the clip; on other pages it falls back to body.
  */
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -37,6 +37,7 @@ export default function DatePicker({
   value,
   onChange,
   max,
+  min,
   minYear = 1900,
   placeholder = 'Select date',
   ariaLabel = 'Choose a date',
@@ -117,7 +118,7 @@ export default function DatePicker({
   for (let y = today.y; y >= minYear; y -= 1) years.push(y);
 
   const label = selected ? `${selected.d} ${MONTHS_SHORT[selected.m]} ${selected.y}` : '';
-  const host = typeof document === 'undefined' ? null : (btn.current?.closest('.ce') || document.body);
+  const host = typeof document === 'undefined' ? null : (btn.current?.closest('.ce, .oh, .auth-shell, .pd-wrap') || document.body);
 
   function shift(step) {
     setView((v) => {
@@ -189,6 +190,7 @@ export default function DatePicker({
               if (day === null) return <span key={`b-${i}`} />;
               const dayIso = toIso(view.y, view.m, day);
               const isFuture = !!max && dayIso > max;
+              const isPast = !!min && dayIso < min;
               const isOn = !!selected && selected.y === view.y && selected.m === view.m && selected.d === day;
               const isToday = today.y === view.y && today.m === view.m && today.d === day;
               return (
@@ -196,7 +198,7 @@ export default function DatePicker({
                   key={dayIso}
                   type="button"
                   className={`dp-d${isOn ? ' on' : ''}${isToday ? ' today' : ''}`}
-                  disabled={isFuture}
+                  disabled={isFuture || isPast}
                   aria-pressed={isOn}
                   aria-label={`${day} ${MONTHS[view.m]} ${view.y}`}
                   onClick={() => pick(day)}
@@ -221,7 +223,8 @@ export default function DatePicker({
                 onChange(toIso(today.y, today.m, today.d));
                 setOpen(false);
               }}
-              disabled={!!max && toIso(today.y, today.m, today.d) > max}
+              disabled={(!!max && toIso(today.y, today.m, today.d) > max)
+                || (!!min && toIso(today.y, today.m, today.d) < min)}
             >
               Today
             </button>

@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import FloatingKeyboard from '../../../packages/shared/src/FloatingKeyboard.jsx';
 import '../../../packages/shared/styles/components.css';
+import '../../../packages/shared/styles/date-picker.css';
 import '../../../packages/shared/styles/medal.css';
 import '../../../packages/shared/styles/floating-keyboard.css';
 import './styles.css';

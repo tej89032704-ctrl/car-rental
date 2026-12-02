@@ -119,11 +119,15 @@ export default function FloatingKeyboard() {
       const el = e.target;
       if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
       if (el.disabled || el.readOnly) return;
+      // Native date/time fields open the OS picker; the on-screen keys would
+      // only fight it (and a date input wants digits, not letters).
+      if (['date', 'month', 'week', 'time', 'datetime-local'].includes(el.type)) return;
       const onAuth = el.closest('.auth-shell') || AUTH_PATHS.includes(window.location.pathname);
       if (!onAuth) { setTarget(null); setPos(null); return; }
       setTarget(el);
       setShift(false);
-      const numeric = el.inputMode === 'numeric' || el.inputMode === 'tel' || el.type === 'tel';
+      const numeric = el.inputMode === 'numeric' || el.inputMode === 'tel'
+        || el.type === 'tel' || el.type === 'number';
       setLayout(numeric ? 'numpad' : 'abc');
     };
 

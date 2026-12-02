@@ -157,6 +157,22 @@ html[data-theme="dark"] .ce.pd,
 }
 
 /* ── Buttons ────────────────────────────────────────────────────────── */
+/* The calendar trigger is a button, so it borrows the field chrome. */
+.pd .auth-card-center .dp-btn {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pd-field-bg);
+  border: 1px solid var(--pd-field-line);
+  color: var(--ink);
+}
+.pd .auth-card-center .dp-btn .ph { color: var(--mu); font-weight: 500; }
+.pd .auth-card-center .dp-btn:focus-visible,
+.pd .auth-card-center .dp-btn[aria-expanded="true"] {
+  outline: none;
+  border-color: var(--ac);
+  box-shadow: 0 0 0 4px rgba(242, 106, 27, .14);
+}
+
 .pd .auth-card-center .btn {
   width: auto;
   border-radius: 99px;
