@@ -359,3 +359,10 @@
   scroll-snap-align: center;
 }
 .oh .c:hover .stage .shot-strip img { transform: none; }
+
+/* A document upload answers slowly on a phone network, so the row shows a
+   spinner until the server has the file and a tick once it does. */
+.oh .doc-state { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mut); }
+.oh .spinner.sm { width: 15px; height: 15px; border-width: 2px; }
+.oh .doc-ok { font-size: 13px; font-weight: 600; color: var(--ok); }
+.oh .why-disabled { align-self: center; font-size: 13px; }

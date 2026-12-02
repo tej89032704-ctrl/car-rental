@@ -36,6 +36,10 @@ export default function CarEditor() {
   const [verifying, setVerifying] = useState(false);
   const [carReviews, setCarReviews] = useState(null);
   const [reviewsLoading, setReviewsLoading] = useState(true);
+  // The document whose file is in flight, and the one that just landed — so a
+  // slow upload shows progress instead of looking like the click did nothing.
+  const [uploadingDoc, setUploadingDoc] = useState('');
+  const [justUploaded, setJustUploaded] = useState('');
 
   async function load() {
     try {
@@ -76,6 +80,25 @@ export default function CarEditor() {
   }
 
   const docByType = Object.fromEntries((docs || []).map((d) => [d.doc_type, d]));
+
+  /** Uploads one document type and keeps the row busy until the server answers. */
+  async function uploadDoc(type, file) {
+    setErr(''); setMsg(''); setUploadingDoc(type); setJustUploaded('');
+    try {
+      const fd = new FormData();
+      fd.append('doc_type', type);
+      fd.append('file', file);
+      await api(`/cars/${id}/documents`, { method: 'POST', form: fd });
+      setMsg(`${DOC_LABEL[type]} uploaded`);
+      await load();
+      setJustUploaded(type);
+      setTimeout(() => setJustUploaded((t) => (t === type ? '' : t)), 4000);
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setUploadingDoc('');
+    }
+  }
 
   async function removeDoc(type) {
     if (!window.confirm(`Remove the ${DOC_LABEL[type]} from this car?`)) return;
@@ -125,6 +148,8 @@ export default function CarEditor() {
     ...(!docByType.rc_book ? ['RC book'] : []),
     ...(!docByType.insurance ? ['Insurance'] : []),
   ];
+  const readyToSubmit = photoCount >= 4 && !!docByType.rc_book && !!docByType.insurance;
+  const canSubmitNow = readyToSubmit && ['draft', 'rejected'].includes(car.status);
   const hiddenFromRenters = car.status !== 'active';
   const awaitingReview = car.status === 'draft' || car.status === 'rejected';
 
@@ -177,7 +202,11 @@ export default function CarEditor() {
             <div key={t} className="info-row doc-row">
               <span className="info-label">{DOC_LABEL[t]}</span>
               <div className="doc-actions">
-                {d ? (
+                {uploadingDoc === t ? (
+                  <span className="doc-state" role="status">
+                    <span className="spinner sm" aria-hidden="true" /> Uploading…
+                  </span>
+                ) : d ? (
                   <>
                     <span className={`pill ${d.status} h-fit`}>{d.status}</span>
                     {/* Reads the file through the signed-in session: /uploads
@@ -188,8 +217,14 @@ export default function CarEditor() {
                 ) : (
                   <span className="muted">Not uploaded</span>
                 )}
+                {justUploaded === t && <span className="doc-ok" role="status">✓ Uploaded</span>}
                 <input type="file" accept="image/*,application/pdf" className="doc-file"
-                  onChange={(e) => e.target.files[0] && act(() => api(`/cars/${id}/documents`, { method: 'POST', form: (() => { const fd = new FormData(); fd.append('doc_type', t); fd.append('file', e.target.files[0]); return fd; })() }))} />
+                  disabled={uploadingDoc === t}
+                  onChange={(e) => {
+                    const f = e.target.files[0];
+                    e.target.value = '';
+                    if (f) uploadDoc(t, f);
+                  }} />
               </div>
             </div>
           );
@@ -310,10 +345,24 @@ export default function CarEditor() {
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-        {['draft', 'rejected'].includes(car.status) && (
-          <button className="btn" onClick={() => act(() => api(`/cars/${id}/submit`, { method: 'POST' }))}>
-            Submit for review
-          </button>
+        <button
+          className="btn"
+          disabled={!canSubmitNow}
+          title={
+            canSubmitNow
+              ? 'Send this car to the Super Admin for approval'
+              : car.status === 'pending_review'
+                ? 'Already submitted — waiting for approval'
+                : car.status === 'active' || car.status === 'inactive'
+                  ? 'This car is already approved'
+                  : 'Upload 4 photos, the RC book and insurance first'
+          }
+          onClick={() => act(() => api(`/cars/${id}/submit`, { method: 'POST' }))}
+        >
+          Submit for review
+        </button>
+        {['draft', 'rejected'].includes(car.status) && !readyToSubmit && (
+          <span className="muted why-disabled">Add 4 photos, the RC book and insurance to enable this.</span>
         )}
         {car.status === 'active' && (
           <button className="btn warn" onClick={() => act(() => api(`/cars/${id}`, { method: 'PATCH', body: { status: 'inactive' } }))}>
