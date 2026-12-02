@@ -114,7 +114,11 @@ function CarShot({ car }) {
   const go = (step) => {
     const el = strip.current;
     if (!el) return;
-    el.scrollBy({ left: step * el.clientWidth, behavior: 'smooth' });
+    // Move the counter with the click: a smooth scroll is paused while the tab
+    // is in the background, and the number must still answer the press.
+    const target = Math.min(count - 1, Math.max(0, at + step));
+    setAt(target);
+    el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
   };
   const track = () => {
     const el = strip.current;
