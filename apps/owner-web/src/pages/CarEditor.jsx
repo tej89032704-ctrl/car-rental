@@ -116,6 +116,18 @@ export default function CarEditor() {
   const cityOptions = citiesForState(place.state).map((value) => ({ value }));
   const rentedFrom = car.city || '';
 
+  // What still stands between this car and a renter's search result. The API
+  // only ever lists approved ('active') cars, so a draft is invisible no matter
+  // how complete it looks from here.
+  const photoCount = car.photos?.length || 0;
+  const missingForReview = [
+    ...(photoCount < 4 ? [`${4 - photoCount} more photo${4 - photoCount === 1 ? '' : 's'}`] : []),
+    ...(!docByType.rc_book ? ['RC book'] : []),
+    ...(!docByType.insurance ? ['Insurance'] : []),
+  ];
+  const hiddenFromRenters = car.status !== 'active';
+  const awaitingReview = car.status === 'draft' || car.status === 'rejected';
+
   return (
     <div className="wrap">
       <div className="page-header-row">
@@ -125,6 +137,27 @@ export default function CarEditor() {
       {msg && <div className="alert good">{msg}</div>}
       {err && <div className="alert err">{err}</div>}
       {car.rejection_reason && <div className="alert err">Rejected: {car.rejection_reason}</div>}
+      {hiddenFromRenters && (
+        <div className="alert info" style={{ margin: '10px 0 16px' }}>
+          <b>Not visible to renters yet</b>
+          <p style={{ margin: '6px 0 0' }}>
+            {car.status === 'pending_review'
+              ? 'It is waiting for the Super Admin to approve it. Search only lists approved cars.'
+              : car.status === 'inactive'
+                ? 'This listing is paused. Resume it below to put it back in search.'
+                : 'Search only lists approved cars. Finish the checklist, then submit it for review.'}
+          </p>
+          {awaitingReview && (missingForReview.length ? (
+            <p style={{ margin: '8px 0 0' }}>
+              Still needed: <b>{missingForReview.join(', ')}</b>.
+            </p>
+          ) : (
+            <p style={{ margin: '8px 0 0' }}>
+              Everything needed is uploaded — use <b>Submit for review</b> below.
+            </p>
+          ))}
+        </div>
+      )}
 
       <div className="card">
         <h2>Photos ({car.photos.length}/4 minimum)</h2>

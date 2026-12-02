@@ -307,7 +307,7 @@ export default function Cars() {
                   <div><b>{s.earned ? inrP(s.earned) : '₹0'}</b><small>earned</small></div>
                 </div>
                 <div className="sw">
-                  <span>{toggleable ? 'Accepting bookings' : 'Awaiting approval'}</span>
+                  <span>{toggleable ? 'Accepting bookings' : car.status === 'pending_review' ? 'Awaiting approval' : 'Not visible to renters'}</span>
                   {toggleable ? (
                     <button
                       type="button"
@@ -319,7 +319,7 @@ export default function Cars() {
                       onClick={(e) => toggleCar(e, car)}
                     />
                   ) : (
-                    <span className="pill">{car.status === 'pending_review' ? 'In review' : car.status}</span>
+                    <span className="pill">{car.status === 'pending_review' ? 'In review' : car.status === 'draft' ? 'Not live' : car.status}</span>
                   )}
                 </div>
               </div>
