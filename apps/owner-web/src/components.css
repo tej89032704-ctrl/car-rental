@@ -345,3 +345,17 @@
   transition: transform .8s cubic-bezier(.2, .8, .2, 1);
 }
 .oh .c:hover .stage .shot { transform: scale(1.04); }
+
+/* Several uploaded photos on one card: swipe/scroll sideways, one photo per
+   card width. The strip owns the gesture so dragging photos does not open the
+   car behind it. */
+.oh .stage .shot-strip {
+  position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.oh .stage .shot-strip::-webkit-scrollbar { display: none; }
+.oh .stage .shot-strip img {
+  flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover;
+  scroll-snap-align: center;
+}
+.oh .c:hover .stage .shot-strip img { transform: none; }

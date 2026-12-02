@@ -84,11 +84,37 @@ function Spark({ series }) {
   );
 }
 
-/** The card's stage: the owner's own cover photo when they uploaded one, and
- *  the drawn car when they have not — so a fleet with no photos, or one whose
- *  bytes are no longer there, never shows a hole. */
+/** One photo of the strip; a blob that failed to load simply renders nothing. */
+function ShotPhoto({ url, alt }) {
+  const src = useUploadUrl(url);
+  if (!src) return null;
+  return <img src={src} alt={alt} loading="lazy" />;
+}
+
+/** The fleet card's picture: every photo the owner uploaded, or the drawn car. */
 function CarShot({ car }) {
   const photo = useUploadUrl(car.cover_photo);
+  const urls = (() => {
+    try {
+      const raw = car.photo_urls;
+      return Array.isArray(raw) ? raw : raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  })();
+
+  if (urls.length > 1) {
+    return (
+      <div
+        className="shot-strip"
+        role="group"
+        aria-label={`${car.make} ${car.model} photos`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {urls.map((url, i) => (
+          <ShotPhoto key={url} url={url} alt={`${car.make} ${car.model} photo ${i + 1}`} />
+        ))}
+      </div>
+    );
+  }
   if (photo) {
     return <img className="shot" src={photo} alt={`${car.make} ${car.model}`} />;
   }
