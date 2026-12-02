@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, currentUser } from '../api.js';
 import CarArt from '../components/CarArt.jsx';
+import { carPhoto } from '../components/carPhotos.js';
 import CityPicker from '../components/CityPicker.jsx';
 import {
   CATEGORY_LABEL, carTitle, inr, paintFor, ripple, savedCars, toast, toggleSaved, uprightFor,
@@ -37,11 +38,16 @@ function defaults() {
 function CardMedia({ car, children }) {
   const [failed, setFailed] = useState(false);
   const photo = !failed && car.cover_photo;
+  // No upload of its own: the same cut-out car the sign-in road drives, when
+  // the model is one of the twelve it knows. Anything else keeps the artwork.
+  const roadCar = carPhoto(car.make, car.model);
   return (
     <div className={photo ? 'pic shot' : 'pic'}>
       {photo
         ? <img src={photo} alt={carTitle(car)} loading="lazy" onError={() => setFailed(true)} />
-        : <CarArt accent={paintFor(car)} upright={uprightFor(car)} />}
+        : roadCar
+          ? <img className="photo" src={roadCar} alt={carTitle(car)} loading="lazy" />
+          : <CarArt accent={paintFor(car)} upright={uprightFor(car)} />}
       {children}
     </div>
   );
@@ -161,14 +167,14 @@ export default function Search() {
           }}
           onPointerLeave={(e) => { e.currentTarget.style.transform = ''; }}
         >
-          {/* The car animation the sign-in road uses: it drives in, idles with
-              its wheels turning, and carries the same name/body/fuel tag. */}
+          {/* The same photo car the sign-in road drives, under the same
+              name/body/fuel tag; the fleet cards use these photos too. */}
           <div className="tag" aria-hidden="true">
             <b>Tata Harrier</b>
             <small>Mid-size SUV</small>
             <span className="fuel"><i className="d">Diesel</i></span>
           </div>
-          <CarArt accent="#d98a2a" upright />
+          <img className="stage-car" src={carPhoto('Tata', 'Harrier')} alt="Tata Harrier" />
           <i className="rd" aria-hidden="true" />
         </div>
       </div>
