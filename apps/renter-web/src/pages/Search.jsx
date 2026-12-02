@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, currentUser } from '../api.js';
 import CarArt from '../components/CarArt.jsx';
-import { carPhoto } from '../components/carPhotos.js';
+import CarPhoto from '../components/CarPhoto.jsx';
 import CityPicker from '../components/CityPicker.jsx';
 import {
   CATEGORY_LABEL, carTitle, inr, paintFor, ripple, savedCars, toast, toggleSaved, uprightFor,
@@ -40,14 +40,12 @@ function CardMedia({ car, children }) {
   const photo = !failed && car.cover_photo;
   // No upload of its own: the same cut-out car the sign-in road drives, when
   // the model is one of the twelve it knows. Anything else keeps the artwork.
-  const roadCar = carPhoto(car.make, car.model);
   return (
     <div className={photo ? 'pic shot' : 'pic'}>
       {photo
         ? <img src={photo} alt={carTitle(car)} loading="lazy" onError={() => setFailed(true)} />
-        : roadCar
-          ? <img className="photo" src={roadCar} alt={carTitle(car)} loading="lazy" />
-          : <CarArt accent={paintFor(car)} upright={uprightFor(car)} />}
+        : <CarPhoto model={car.model} alt={carTitle(car)}
+            fallback={<CarArt accent={paintFor(car)} upright={uprightFor(car)} />} />}
       {children}
     </div>
   );
@@ -174,7 +172,7 @@ export default function Search() {
             <small>Mid-size SUV</small>
             <span className="fuel"><i className="d">Diesel</i></span>
           </div>
-          <img className="stage-car" src={carPhoto('Tata', 'Harrier')} alt="Tata Harrier" />
+          <CarPhoto model="Harrier" className="stage-car" alt="Tata Harrier" />
           <i className="rd" aria-hidden="true" />
         </div>
       </div>

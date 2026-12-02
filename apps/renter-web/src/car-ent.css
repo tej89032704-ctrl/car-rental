@@ -308,12 +308,6 @@
 }
 /* A fleet car that matches one of the sign-in cars: same cut-out photo the
    road uses instead of the drawn body. */
-.ce .pic .photo{
-  width:92%;max-height:78%;object-fit:contain;display:block;
-  filter:drop-shadow(0 16px 14px rgba(0,0,0,.25));
-  transition:transform .6s cubic-bezier(.2,.8,.2,1);
-}
-.ce .card:hover .pic .photo{transform:translateX(16px) scale(1.07)}
 .ce .pic svg{width:86%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.25));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .ce .card:hover .pic svg{transform:translateX(16px) scale(1.07)}
 /* A car with a real cover photo: the image fills the band, and the make label
